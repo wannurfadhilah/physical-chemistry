@@ -1,0 +1,1266 @@
+<!DOCTYPE html>
+<html lang="en" class="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Simple Mixtures: The Thermodynamic Description of Mixtures</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Inter & JetBrains Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet" />
+  <!-- KaTeX CSS & JS for crisp LaTeX rendering -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" />
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          },
+          colors: {
+            brand: {
+              50: '#eef2ff',
+              100: '#e0e7ff',
+              500: '#4f46e5',
+              600: '#4338ca',
+              700: '#3730a3',
+              900: '#1e1b4b',
+            }
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    body {
+      font-family: 'Inter', sans-serif;
+      transition: background-color 0.25s ease, color 0.25s ease;
+    }
+    .katex {
+      font-size: 1.06em;
+    }
+    .katex-display {
+      margin: 0.65em 0 !important;
+      overflow-x: auto;
+      overflow-y: hidden;
+    }
+    .slide-fade-in {
+      animation: fadeSlide 0.28s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    @keyframes fadeSlide {
+      from {
+        opacity: 0;
+        transform: translateY(8px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+    input[type="range"] {
+      -webkit-appearance: none;
+      appearance: none;
+      height: 6px;
+      border-radius: 999px;
+      background: #cbd5e1;
+      outline: none;
+    }
+    .dark input[type="range"] {
+      background: #475569;
+    }
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      background: #4f46e5;
+      cursor: pointer;
+      border: 2px solid #ffffff;
+      box-shadow: 0 2px 5px rgba(0, 0, 0, 0.25);
+    }
+    .dark input[type="range"]::-webkit-slider-thumb {
+      background: #818cf8;
+      border-color: #0f172a;
+    }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-800 dark:bg-slate-950 dark:text-slate-100 min-h-screen flex flex-col overflow-x-hidden">
+
+  <!-- Top Progress Bar -->
+  <div class="fixed top-0 left-0 right-0 h-1.5 bg-slate-200 dark:bg-slate-800 z-50">
+    <div id="progressBar" class="h-full bg-indigo-600 dark:bg-indigo-400 transition-all duration-300" style="width: 5.88%;"></div>
+  </div>
+
+  <!-- Header Navigation Bar -->
+  <header class="sticky top-1.5 z-40 bg-white/90 dark:bg-slate-900/90 backdrop-blur-md border-b border-slate-200 dark:border-slate-800 px-4 sm:px-6 py-3 flex items-center justify-between gap-3">
+    <div class="flex items-center gap-3">
+      <button id="toggleSidebarBtn" aria-label="Toggle Table of Contents" class="p-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 transition flex items-center gap-2 text-sm font-medium">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h10" />
+        </svg>
+        <span class="hidden sm:inline">Contents</span>
+      </button>
+      <div class="hidden md:flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-indigo-600 dark:text-indigo-400">
+        <span>Physical Chemistry</span>
+        <span class="text-slate-400">•</span>
+        <span>Simple Mixtures</span>
+      </div>
+    </div>
+
+    <div class="flex items-center gap-2 sm:gap-3">
+      <span id="slideCounter" class="px-3 py-1.5 rounded-xl bg-indigo-50 dark:bg-indigo-950/60 text-indigo-700 dark:text-indigo-300 font-mono text-xs sm:text-sm font-semibold border border-indigo-200/70 dark:border-indigo-800/60">
+        Slide 1 / 17
+      </span>
+
+      <button id="themeToggleBtn" aria-label="Toggle Dark Mode" class="p-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 transition">
+        <svg id="sunIcon" class="w-5 h-5 hidden dark:block text-amber-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M12 3v2.25m6.364.386l-1.591 1.591M21 12h-2.25m-.386 6.364l-1.591-1.591M12 18.75V21m-4.773-4.227l-1.591 1.591M5.25 12H3m4.227-4.773L5.636 5.636M15.75 12a3.75 3.75 0 11-7.5 0 3.75 3.75 0 017.5 0z" />
+        </svg>
+        <svg id="moonIcon" class="w-5 h-5 block dark:hidden text-slate-700" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M21.752 15.002A9.718 9.718 0 0118 15.75c-5.385 0-9.75-4.365-9.75-9.75 0-1.33.266-2.597.748-3.752A9.753 9.753 0 003 11.25C3 16.635 7.365 21 12.75 21a9.753 9.753 0 009.002-5.998z" />
+        </svg>
+      </button>
+    </div>
+  </header>
+
+  <!-- Collapsible Sidebar Overlay & Drawer -->
+  <div id="sidebarBackdrop" class="fixed inset-0 bg-slate-900/50 backdrop-blur-xs z-40 hidden transition-opacity"></div>
+  <aside id="tocSidebar" class="fixed top-0 left-0 bottom-0 w-80 sm:w-96 bg-white dark:bg-slate-900 border-r border-slate-200 dark:border-slate-800 z-50 transform -translate-x-full transition-transform duration-300 flex flex-col shadow-2xl">
+    <div class="p-4 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between">
+      <div>
+        <h2 class="font-bold text-base text-slate-900 dark:text-white">Lecture Outline</h2>
+        <p class="text-xs text-slate-500 dark:text-slate-400">Select a slide to jump directly</p>
+      </div>
+      <button id="closeSidebarBtn" class="p-2 rounded-xl hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-500">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+        </svg>
+      </button>
+    </div>
+    <nav id="tocList" class="flex-1 overflow-y-auto p-3 space-y-1.5"></nav>
+  </aside>
+
+  <!-- Main Slide Stage -->
+  <main class="flex-1 flex flex-col items-center justify-center px-4 sm:px-8 py-6 sm:py-8 max-w-6xl w-full mx-auto">
+    <div id="slideCard" class="w-full bg-white dark:bg-slate-900 rounded-3xl shadow-xl shadow-slate-200/60 dark:shadow-black/40 border border-slate-200/90 dark:border-slate-800 p-6 sm:p-10 md:p-12 transition-all">
+      <!-- Single Main Title Header -->
+      <div id="slideHeader" class="mb-6 pb-4 border-b border-slate-100 dark:border-slate-800">
+        <div id="slideSectionTag" class="inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-semibold bg-indigo-50 dark:bg-indigo-950/80 text-indigo-700 dark:text-indigo-300 mb-3">
+          Simple Mixtures
+        </div>
+        <h1 id="slideTitle" class="text-2xl sm:text-3xl md:text-4xl font-extrabold tracking-tight text-slate-900 dark:text-white leading-tight">
+          Slide Title
+        </h1>
+      </div>
+
+      <!-- Dynamic Slide Content -->
+      <div id="slideBody" class="slide-fade-in"></div>
+    </div>
+  </main>
+
+  <!-- Bottom Navigation Footer -->
+  <footer class="sticky bottom-0 z-30 bg-white/90 dark:bg-slate-900/90 backdrop-blur-md border-t border-slate-200 dark:border-slate-800 px-4 sm:px-8 py-3">
+    <div class="max-w-6xl mx-auto flex items-center justify-between gap-4">
+      <button id="prevBtn" class="px-4 sm:px-5 py-2.5 rounded-xl font-semibold text-sm flex items-center gap-2 bg-slate-100 hover:bg-slate-200 disabled:opacity-40 disabled:pointer-events-none dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-800 dark:text-slate-100 transition">
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M15.75 19.5L8.25 12l7.5-7.5" />
+        </svg>
+        <span>Previous</span>
+      </button>
+
+      <div class="hidden sm:flex items-center gap-2 text-xs text-slate-500 dark:text-slate-400">
+        <span>Use</span>
+        <kbd class="px-2 py-0.5 rounded bg-slate-100 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 font-mono text-xs">←</kbd>
+        <kbd class="px-2 py-0.5 rounded bg-slate-100 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 font-mono text-xs">→</kbd>
+        <span>or</span>
+        <kbd class="px-2 py-0.5 rounded bg-slate-100 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 font-mono text-xs">Space</kbd>
+        <span>to navigate</span>
+      </div>
+
+      <button id="nextBtn" class="px-4 sm:px-5 py-2.5 rounded-xl font-semibold text-sm flex items-center gap-2 bg-indigo-600 hover:bg-indigo-700 disabled:opacity-40 disabled:pointer-events-none text-white shadow-md shadow-indigo-500/20 transition">
+        <span>Next</span>
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M8.25 4.5l7.5 7.5-7.5 7.5" />
+        </svg>
+      </button>
+    </div>
+  </footer>
+
+  <script>
+    const slides = [
+      // SLIDE 1
+      {
+        section: "Thermodynamic Description of Mixtures • Partial Molar Quantities",
+        title: "Introduction to Partial Molar Volume",
+        render: () => `
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
+            <ul class="lg:col-span-7 space-y-3.5 text-base sm:text-[16.5px] text-slate-700 dark:text-slate-200 leading-relaxed list-disc pl-6">
+              <li>The easiest partial molar property to visualize is the <strong>partial molar volume</strong>, which measures the specific contribution that a single component of a mixture makes to the total volume of a sample.</li>
+              <li>Adding $1\\text{ mol}$ of pure water ($\\text{H}_2\\text{O}$) to a huge volume of pure water at $25^\\circ\\text{C}$ increases the total volume by $18\\text{ cm}^3$, establishing $18\\text{ cm}^3\\text{ mol}^{-1}$ as the molar volume of pure water.</li>
+              <li>However, adding $1\\text{ mol}$ of water to a huge volume of pure ethanol increases the total volume by only $14\\text{ cm}^3$, defining $14\\text{ cm}^3\\text{ mol}^{-1}$ as the partial molar volume of water in pure ethanol.</li>
+              <li>This difference arises because the effective volume occupied by a molecule depends on the identity of the surrounding molecules and the resulting intermolecular packing forces.</li>
+              <li>In general, the partial molar volume of a substance $A$ in a mixture is the change in total volume per mole of $A$ added to a large volume of the mixture, varying across the entire composition range (Figure 1).</li>
+            </ul>
+            <div class="lg:col-span-5 bg-slate-50 dark:bg-slate-800/60 p-4 rounded-2xl border border-slate-200 dark:border-slate-700 space-y-3">
+              <div class="flex items-center justify-between">
+                <span class="text-xs font-bold uppercase tracking-wider text-indigo-600 dark:text-indigo-400">Figure 1: Water–Ethanol at 25°C</span>
+                <span id="fig1Readout" class="text-xs font-mono px-2 py-0.5 rounded bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700">x(EtOH) = 0.50</span>
+              </div>
+              <svg viewBox="0 0 360 230" class="w-full h-auto rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700">
+                <!-- Gridlines -->
+                <line x1="48" y1="65" x2="312" y2="65" stroke="#e2e8f0" stroke-dasharray="3,3" />
+                <line x1="48" y1="130" x2="312" y2="130" stroke="#e2e8f0" stroke-dasharray="3,3" />
+                <line x1="48" y1="195" x2="312" y2="195" stroke="#e2e8f0" stroke-dasharray="3,3" />
+
+                <!-- Water Curve (starts at 18 cm3/mol at x=0, drops to 14 at x=1) -->
+                <path d="M 48 65 Q 110 85 180 112 Q 255 142 312 195" fill="none" stroke="#2563eb" stroke-width="2.5" />
+                <text x="195" y="106" fill="#2563eb" font-size="11" font-weight="bold">Water V(H₂O)</text>
+
+                <!-- Ethanol Curve (dips near x=0.08 from 54.7 to 53.1, then rises to 58 at x=1) -->
+                <path d="M 48 135 Q 68 192 85 170 Q 145 70 312 25" fill="none" stroke="#7c3aed" stroke-width="2.5" />
+                <text x="115" y="45" fill="#7c3aed" font-size="11" font-weight="bold">Ethanol V(EtOH)</text>
+
+                <!-- Interactive Cursor -->
+                <line id="fig1Cursor" x1="180" y1="18" x2="180" y2="200" stroke="#ef4444" stroke-width="1.5" stroke-dasharray="4,3" />
+                <circle id="fig1DotW" cx="180" cy="112" r="4.5" fill="#2563eb" />
+                <circle id="fig1DotE" cx="180" cy="76" r="4.5" fill="#7c3aed" />
+
+                <!-- Left Axis (Water) -->
+                <line x1="48" y1="18" x2="48" y2="200" stroke="currentColor" class="text-slate-400" stroke-width="1.5" />
+                <text x="26" y="68" fill="#2563eb" font-size="10" font-weight="bold">18</text>
+                <text x="26" y="133" fill="#2563eb" font-size="10" font-weight="bold">16</text>
+                <text x="26" y="198" fill="#2563eb" font-size="10" font-weight="bold">14</text>
+                <text x="13" y="155" fill="#2563eb" font-size="9.5" font-weight="bold" transform="rotate(-90 13 155)">V(H₂O) / cm³ mol⁻¹</text>
+
+                <!-- Right Axis (Ethanol) -->
+                <line x1="312" y1="18" x2="312" y2="200" stroke="currentColor" class="text-slate-400" stroke-width="1.5" />
+                <text x="317" y="28" fill="#7c3aed" font-size="10" font-weight="bold">58</text>
+                <text x="317" y="112" fill="#7c3aed" font-size="10" font-weight="bold">56</text>
+                <text x="317" y="196" fill="#7c3aed" font-size="10" font-weight="bold">54</text>
+                <text x="348" y="55" fill="#7c3aed" font-size="9.5" font-weight="bold" transform="rotate(90 348 55)">V(EtOH) / cm³ mol⁻¹</text>
+
+                <!-- Bottom Axis -->
+                <line x1="48" y1="200" x2="312" y2="200" stroke="currentColor" class="text-slate-400" stroke-width="1.5" />
+                <text x="45" y="213" fill="currentColor" class="text-slate-500" font-size="10">0</text>
+                <text x="174" y="213" fill="currentColor" class="text-slate-500" font-size="10">0.5</text>
+                <text x="308" y="213" fill="currentColor" class="text-slate-500" font-size="10">1</text>
+                <text x="125" y="225" fill="currentColor" class="text-slate-500" font-size="10" font-weight="bold">Mole fraction of ethanol, x(C₂H₅OH)</text>
+              </svg>
+              <div class="flex items-center gap-3">
+                <label for="etohSlider" class="text-xs font-semibold text-slate-600 dark:text-slate-300 whitespace-nowrap">x(EtOH):</label>
+                <input id="etohSlider" type="range" min="0" max="100" value="50" class="w-full" oninput="updateFig1(this.value)" />
+              </div>
+              <div id="fig1Values" class="text-xs font-mono text-center text-slate-600 dark:text-slate-300">
+                V(H₂O) ≈ 16.5 cm³ mol⁻¹  |  V(EtOH) ≈ 56.8 cm³ mol⁻¹
+              </div>
+            </div>
+          </div>
+        `
+      },
+
+      // SLIDE 2
+      {
+        section: "Thermodynamic Description of Mixtures • Partial Molar Quantities",
+        title: "Formal Definition and Total Volume Integration",
+        render: () => `
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
+            <ul class="lg:col-span-7 space-y-3 text-base sm:text-[16px] text-slate-700 dark:text-slate-200 leading-relaxed list-disc pl-6">
+              <li>Formally, the partial molar volume ($V_J$) of a substance $J$ at any general composition is defined as the partial derivative of total volume with respect to the amount of $J$, holding pressure, temperature, and all other component amounts ($n'$) constant:
+                $$V_J = \\left(\\frac{\\partial V}{\\partial n_J}\\right)_{p, T, n'}$$
+              </li>
+              <li>Geometrically, the partial molar volume corresponds to the instantaneous slope of a plot of total sample volume ($V$) against the amount of $J$ at constant temperature, pressure, and other component amounts (Figure 2).</li>
+              <li>When a binary mixture's composition is altered by adding infinitesimal amounts $dn_A$ of component $A$ and $dn_B$ of component $B$, the total volume changes by $dV = V_A dn_A + V_B dn_B$.</li>
+              <li>Integrating this expression while keeping the relative composition constant yields the total volume of the binary mixture:
+                $$V = \\int_{0}^{n_A} V_A dn_A + \\int_{0}^{n_B} V_B dn_B = V_A n_A + V_B n_B$$
+              </li>
+              <li>Because volume ($V$) is a thermodynamic state function, this final relation holds valid regardless of how the solution was actually prepared.</li>
+            </ul>
+            <div class="lg:col-span-5 bg-slate-50 dark:bg-slate-800/60 p-4 rounded-2xl border border-slate-200 dark:border-slate-700">
+              <div class="text-xs font-bold uppercase tracking-wider text-indigo-600 dark:text-indigo-400 mb-2">Figure 2: Partial Molar Volume as Slope</div>
+              <svg viewBox="0 0 360 245" class="w-full h-auto rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700">
+                <!-- Volume Curve V vs n_A with peak and dip -->
+                <path d="M 45 205 Q 75 75 110 60 Q 145 55 195 115 Q 245 165 320 120" fill="none" stroke="#7c3aed" stroke-width="2.5" />
+
+                <!-- Tangent at point a (positive steep slope) -->
+                <line x1="58" y1="145" x2="108" y2="42" stroke="#2563eb" stroke-width="2" />
+                <circle cx="83" cy="94" r="4.5" fill="#2563eb" />
+                <line x1="83" y1="94" x2="83" y2="210" stroke="#94a3b8" stroke-dasharray="3,3" />
+                <text x="48" y="65" fill="#2563eb" font-size="11" font-weight="bold">V(a) &gt; 0</text>
+                <text x="79" y="223" fill="#2563eb" font-size="11" font-weight="bold">a</text>
+
+                <!-- Tangent at point b (negative slope) -->
+                <line x1="160" y1="78" x2="235" y2="152" stroke="#dc2626" stroke-width="2" />
+                <circle cx="195" cy="115" r="4.5" fill="#dc2626" />
+                <line x1="195" y1="115" x2="195" y2="210" stroke="#94a3b8" stroke-dasharray="3,3" />
+                <text x="215" y="102" fill="#dc2626" font-size="11" font-weight="bold">V(b) &lt; 0</text>
+                <text x="191" y="223" fill="#dc2626" font-size="11" font-weight="bold">b</text>
+
+                <!-- Axes -->
+                <line x1="45" y1="20" x2="45" y2="210" stroke="currentColor" class="text-slate-400" stroke-width="1.5" />
+                <line x1="45" y1="210" x2="335" y2="210" stroke="currentColor" class="text-slate-400" stroke-width="1.5" />
+                <text x="34" y="223" fill="currentColor" class="text-slate-500" font-size="10">0</text>
+                <text x="145" y="238" fill="currentColor" class="text-slate-500" font-size="11" font-weight="600">Amount of A, nA</text>
+                <text x="16" y="140" fill="currentColor" class="text-slate-500" font-size="11" font-weight="600" transform="rotate(-90 16 140)">Volume, V</text>
+              </svg>
+              <p class="text-xs text-slate-600 dark:text-slate-300 mt-2 leading-relaxed">
+                Notice that at composition <strong>b</strong>, the tangent slope is negative ($V(b) < 0$), meaning the overall volume of the sample decreases as component $A$ is added.
+              </p>
+            </div>
+          </div>
+        `
+      },
+
+      // SLIDE 3
+      {
+        section: "Thermodynamic Description of Mixtures • Partial Molar Quantities",
+        title: "Experimental Determination and Negative Partial Molar Volumes",
+        render: () => `
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
+            <ul class="lg:col-span-7 space-y-3.5 text-base sm:text-[16px] text-slate-700 dark:text-slate-200 leading-relaxed list-disc pl-6">
+              <li>Partial molar volumes are measured experimentally by recording total mixture volume across compositions, fitting the data to a polynomial function, and differentiating with respect to the component's amount.</li>
+              <li>For an aqueous ethanol solution containing $1.000\\text{ kg}$ of water at $25^\\circ\\text{C}$, the total volume ($v = V/\\text{cm}^3$) fits the cubic polynomial $v = 1002.93 + 54.6664x - 0.36394x^2 + 0.028256x^3$, where $x = n_E/\\text{mol}$.</li>
+              <li>Differentiating this polynomial with respect to $x$ yields the partial molar volume of ethanol as a quadratic function of composition (Figure 3):
+                $$V_E / (\\text{cm}^3\\text{ mol}^{-1}) = \\left(\\frac{\\partial v}{\\partial x}\\right)_{p, T, n_W} = 54.6664 - 0.72788x + 0.084768x^2$$
+              </li>
+              <li>While pure molar volumes are always positive, partial molar quantities can be negative: for instance, the limiting partial molar volume of $\\text{MgSO}_4$ in water is $-1.4\\text{ cm}^3\\text{ mol}^{-1}$, because hydrating the ions disrupts and collapses the open structure of liquid water.</li>
+            </ul>
+            <div class="lg:col-span-5 bg-slate-50 dark:bg-slate-800/60 p-4 rounded-2xl border border-slate-200 dark:border-slate-700">
+              <div class="text-xs font-bold uppercase tracking-wider text-purple-600 dark:text-purple-400 mb-2">Figure 3: Polynomial Fit for Ethanol VE</div>
+              <svg viewBox="0 0 360 235" class="w-full h-auto rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700">
+                <!-- Gridlines -->
+                <line x1="50" y1="25" x2="325" y2="25" stroke="#e2e8f0" stroke-dasharray="3,3" />
+                <line x1="50" y1="83" x2="325" y2="83" stroke="#e2e8f0" stroke-dasharray="3,3" />
+                <line x1="50" y1="141" x2="325" y2="141" stroke="#e2e8f0" stroke-dasharray="3,3" />
+                <line x1="187" y1="25" x2="187" y2="200" stroke="#e2e8f0" stroke-dasharray="3,3" />
+
+                <!-- Quadratic VE Curve (x=0 -> 54.67, min at x=4.29 -> 53.10, x=10 -> 55.86) -->
+                <path d="M 50 102 Q 168 245 325 33" fill="none" stroke="#7c3aed" stroke-width="2.5" />
+                <circle cx="168" cy="194" r="4" fill="#dc2626" />
+                <text x="128" y="182" fill="#dc2626" font-size="10" font-weight="bold">Min ≈ 53.1 cm³ mol⁻¹</text>
+
+                <!-- Axes -->
+                <line x1="50" y1="20" x2="50" y2="200" stroke="currentColor" class="text-slate-400" stroke-width="1.5" />
+                <line x1="50" y1="200" x2="325" y2="200" stroke="currentColor" class="text-slate-400" stroke-width="1.5" />
+                <text x="30" y="28" fill="currentColor" class="text-slate-500" font-size="10">56</text>
+                <text x="30" y="86" fill="currentColor" class="text-slate-500" font-size="10">55</text>
+                <text x="30" y="144" fill="currentColor" class="text-slate-500" font-size="10">54</text>
+                <text x="30" y="202" fill="currentColor" class="text-slate-500" font-size="10">53</text>
+                <text x="47" y="213" fill="currentColor" class="text-slate-500" font-size="10">0</text>
+                <text x="184" y="213" fill="currentColor" class="text-slate-500" font-size="10">5</text>
+                <text x="318" y="213" fill="currentColor" class="text-slate-500" font-size="10">10</text>
+                <text x="165" y="228" fill="currentColor" class="text-slate-500" font-size="11" font-weight="bold">x = nE / mol</text>
+                <text x="14" y="165" fill="currentColor" class="text-slate-500" font-size="10" font-weight="bold" transform="rotate(-90 14 165)">VE / (cm³ mol⁻¹)</text>
+              </svg>
+            </div>
+          </div>
+        `
+      },
+
+      // SLIDE 4
+      {
+        section: "Thermodynamic Description of Mixtures • Partial Molar Gibbs Energy",
+        title: "Partial Molar Gibbs Energy and Chemical Potential",
+        render: () => `
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
+            <ul class="lg:col-span-7 space-y-3.5 text-base sm:text-[16.5px] text-slate-700 dark:text-slate-200 leading-relaxed list-disc pl-6">
+              <li>Extending the concept of partial molar quantities to Gibbs energy defines the <strong>chemical potential ($\\mu_J$)</strong> of a substance $J$ in a mixture as its partial molar Gibbs energy:
+                $$\\mu_J = \\left(\\frac{\\partial G}{\\partial n_J}\\right)_{p, T, n'}$$
+              </li>
+              <li>Geometrically, the chemical potential equals the instantaneous slope of a plot of total Gibbs energy ($G$) against the amount of component $J$ at constant pressure, temperature, and amounts of all other substances (Figure 4).</li>
+              <li>For a pure single-component substance where $G = n_J G_{J,m}$, this partial derivative simplifies directly to $\\mu_J = G_{J,m}$, confirming that chemical potential equals molar Gibbs energy.</li>
+              <li>Applying the same integration argument used for volume at constant composition shows that the total Gibbs energy of a binary mixture is the sum of each component's chemical potential weighted by its molar amount:
+                $$G = n_A \\mu_A + n_B \\mu_B$$
+              </li>
+            </ul>
+            <div class="lg:col-span-5 bg-slate-50 dark:bg-slate-800/60 p-4 rounded-2xl border border-slate-200 dark:border-slate-700">
+              <div class="text-xs font-bold uppercase tracking-wider text-emerald-600 dark:text-emerald-400 mb-2">Figure 4: Chemical Potential as Slope</div>
+              <svg viewBox="0 0 360 235" class="w-full h-auto rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700">
+                <!-- Gibbs Energy Curve G vs n_A -->
+                <path d="M 48 195 Q 58 85 115 70 Q 175 62 230 35 Q 275 18 320 22" fill="none" stroke="#059669" stroke-width="2.5" />
+
+                <!-- Tangent at point a -->
+                <line x1="55" y1="125" x2="105" y2="62" stroke="#2563eb" stroke-width="2" />
+                <circle cx="80" cy="94" r="4.5" fill="#2563eb" />
+                <line x1="80" y1="94" x2="80" y2="205" stroke="#94a3b8" stroke-dasharray="3,3" />
+                <text x="58" y="55" fill="#2563eb" font-size="11" font-weight="bold">μ(a)</text>
+                <text x="76" y="218" fill="#2563eb" font-size="11" font-weight="bold">a</text>
+
+                <!-- Tangent at point b -->
+                <line x1="145" y1="70" x2="235" y2="42" stroke="#7c3aed" stroke-width="2" />
+                <circle cx="190" cy="56" r="4.5" fill="#7c3aed" />
+                <line x1="190" y1="56" x2="190" y2="205" stroke="#94a3b8" stroke-dasharray="3,3" />
+                <text x="210" y="68" fill="#7c3aed" font-size="11" font-weight="bold">μ(b)</text>
+                <text x="186" y="218" fill="#7c3aed" font-size="11" font-weight="bold">b</text>
+
+                <!-- Axes -->
+                <line x1="45" y1="15" x2="45" y2="205" stroke="currentColor" class="text-slate-400" stroke-width="1.5" />
+                <line x1="45" y1="205" x2="335" y2="205" stroke="currentColor" class="text-slate-400" stroke-width="1.5" />
+                <text x="34" y="218" fill="currentColor" class="text-slate-500" font-size="10">0</text>
+                <text x="145" y="232" fill="currentColor" class="text-slate-500" font-size="11" font-weight="600">Amount of A, nA</text>
+                <text x="16" y="145" fill="currentColor" class="text-slate-500" font-size="11" font-weight="600" transform="rotate(-90 16 145)">Gibbs energy, G</text>
+              </svg>
+            </div>
+          </div>
+        `
+      },
+
+      // SLIDE 5
+      {
+        section: "Thermodynamic Description of Mixtures • Fundamental Relations",
+        title: "Fundamental Equation of Chemical Thermodynamics & Non-Expansion Work",
+        render: () => `
+          <ul class="space-y-4 text-base sm:text-lg text-slate-700 dark:text-slate-200 leading-relaxed list-disc pl-6">
+            <li>Because chemical potentials depend on composition as well as pressure and temperature, the general differential of Gibbs energy ($dG = Vdp - SdT$) expands for a multi-component system to become the <strong>fundamental equation of chemical thermodynamics</strong>:
+              $$dG = Vdp - SdT + \\mu_A dn_A + \\mu_B dn_B + \\cdots$$
+            </li>
+            <li>When a process takes place at constant pressure ($dp = 0$) and constant temperature ($dT = 0$), this fundamental equation simplifies directly to:
+              $$dG = \\mu_A dn_A + \\mu_B dn_B + \\cdots$$
+            </li>
+            <li>Because the change in Gibbs energy at constant temperature and pressure equals the maximum additional (non-expansion) work a system can perform ($dG = dw_{\\text{add,max}}$), we obtain:
+              $$dw_{\\text{add,max}} = \\mu_A dn_A + \\mu_B dn_B + \\cdots$$
+            </li>
+            <li>This relation proves that useful non-expansion work can arise purely from changing a system's chemical composition—for example, in an electrochemical cell where oxidation and reduction occur at separate electrodes to generate electrical work as reactants convert into products.</li>
+          </ul>
+        `
+      },
+
+      // SLIDE 6
+      {
+        section: "Thermodynamic Description of Mixtures • Thermodynamic Potentials",
+        title: "The Wider Significance of Chemical Potential",
+        render: () => `
+          <div class="space-y-4">
+            <ul class="space-y-3 text-base sm:text-[16.5px] text-slate-700 dark:text-slate-200 leading-relaxed list-disc pl-6">
+              <li>Starting from $G = U + pV - TS$, rearranging for internal energy ($U = -pV + TS + G$) and taking the general differential yields $dU = -pdV - Vdp + SdT + TdS + dG$.</li>
+              <li>Substituting the fundamental equation $dG = Vdp - SdT + \\mu_A dn_A + \\mu_B dn_B + \\cdots$ cancels the $Vdp$ and $SdT$ terms, generalizing the First and Second Laws to open or reacting mixtures:
+                $$dU = -pdV + TdS + \\mu_A dn_A + \\mu_B dn_B + \\cdots$$
+              </li>
+              <li>Holding volume ($dV = 0$) and entropy ($dS = 0$) constant gives $dU = \\mu_A dn_A + \\mu_B dn_B + \\cdots$, and applying analogous transformations to enthalpy ($H = U + pV$) and Helmholtz energy ($A = U - TS$) reveals that $\\mu_J$ governs how all four extensive state functions ($U, H, A, G$) vary with composition:</li>
+            </ul>
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 pt-1">
+              <div class="p-4 rounded-2xl bg-indigo-50/70 dark:bg-indigo-950/40 border border-indigo-200 dark:border-indigo-900/60 text-center">
+                <div class="text-xs font-bold uppercase text-indigo-600 dark:text-indigo-400 mb-1">Gibbs Energy</div>
+                $$\\mu_J = \\left(\\frac{\\partial G}{\\partial n_J}\\right)_{p, T, n'}$$
+              </div>
+              <div class="p-4 rounded-2xl bg-emerald-50/70 dark:bg-emerald-950/40 border border-emerald-200 dark:border-emerald-900/60 text-center">
+                <div class="text-xs font-bold uppercase text-emerald-600 dark:text-emerald-400 mb-1">Internal Energy</div>
+                $$\\mu_J = \\left(\\frac{\\partial U}{\\partial n_J}\\right)_{S, V, n'}$$
+              </div>
+              <div class="p-4 rounded-2xl bg-amber-50/70 dark:bg-amber-950/40 border border-amber-200 dark:border-amber-900/60 text-center">
+                <div class="text-xs font-bold uppercase text-amber-600 dark:text-amber-400 mb-1">Enthalpy</div>
+                $$\\mu_J = \\left(\\frac{\\partial H}{\\partial n_J}\\right)_{S, p, n'}$$
+              </div>
+              <div class="p-4 rounded-2xl bg-purple-50/70 dark:bg-purple-950/40 border border-purple-200 dark:border-purple-900/60 text-center">
+                <div class="text-xs font-bold uppercase text-purple-600 dark:text-purple-400 mb-1">Helmholtz Energy</div>
+                $$\\mu_J = \\left(\\frac{\\partial A}{\\partial n_J}\\right)_{V, T, n'}$$
+              </div>
+            </div>
+          </div>
+        `
+      },
+
+      // SLIDE 7
+      {
+        section: "Thermodynamic Description of Mixtures • Composition Constraints",
+        title: "Derivation and Physical Significance of the Gibbs–Duhem Equation",
+        render: () => `
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
+            <ul class="lg:col-span-7 space-y-2.5 text-base sm:text-[15.5px] text-slate-700 dark:text-slate-200 leading-relaxed list-disc pl-6">
+              <li>Differentiating $G = n_A \\mu_A + n_B \\mu_B$ gives $dG = \\mu_A dn_A + \\mu_B dn_B + n_A d\\mu_A + n_B d\\mu_B$; equating this with $dG = \\mu_A dn_A + \\mu_B dn_B$ at constant $p$ and $T$ yields the <strong>Gibbs–Duhem equation</strong>:
+                $$n_A d\\mu_A + n_B d\\mu_B = 0 \\quad \\text{or generally} \\quad \\sum_{J} n_J d\\mu_J = 0$$
+              </li>
+              <li>Rearranging to $d\\mu_B = -\\frac{n_A}{n_B} d\\mu_A$ proves that component chemical potentials (and partial molar volumes) cannot vary independently: when one increases, the other must decrease.</li>
+              <li>When the molar ratio $\\frac{n_A}{n_B}$ is large, a small change in the partial molar property of $A$ induces a large opposing change in $B$; conversely, when $\\frac{n_A}{n_B}$ is small, a large change in $A$ produces only a tiny opposing change in $B$.</li>
+              <li>In practice, the Gibbs–Duhem equation enables determination of one component's partial molar property from measurements on the second component, as seen in aqueous $\\text{K}_2\\text{SO}_4$ solutions (Figure 5).</li>
+            </ul>
+            <div class="lg:col-span-5 bg-slate-50 dark:bg-slate-800/60 p-4 rounded-2xl border border-slate-200 dark:border-slate-700">
+              <div class="text-xs font-bold uppercase tracking-wider text-teal-600 dark:text-teal-400 mb-2">Figure 5: Aqueous K₂SO₄ Partial Molar Volumes</div>
+              <svg viewBox="0 0 360 235" class="w-full h-auto rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700">
+                <!-- K2SO4 Curve (rises steeply from 32.3 to 38) -->
+                <path d="M 52 195 Q 72 105 305 62" fill="none" stroke="#0d9488" stroke-width="2.5" />
+                <text x="175" y="72" fill="#0d9488" font-size="10.5" font-weight="bold">V(K₂SO₄) rises</text>
+
+                <!-- H2O Curve (decreases slightly from 18.079 to 18.0755) -->
+                <path d="M 52 25 Q 190 55 305 182" fill="none" stroke="#7c3aed" stroke-width="2.5" />
+                <text x="115" y="138" fill="#7c3aed" font-size="10.5" font-weight="bold">V(H₂O) decreases</text>
+
+                <!-- Left Axis -->
+                <line x1="52" y1="20" x2="52" y2="200" stroke="currentColor" class="text-slate-400" stroke-width="1.5" />
+                <text x="32" y="28" fill="#0d9488" font-size="9.5" font-weight="bold">40</text>
+                <text x="32" y="114" fill="#0d9488" font-size="9.5" font-weight="bold">36</text>
+                <text x="32" y="198" fill="#0d9488" font-size="9.5" font-weight="bold">32</text>
+                <text x="14" y="160" fill="#0d9488" font-size="9.5" font-weight="bold" transform="rotate(-90 14 160)">V(K₂SO₄) / cm³ mol⁻¹</text>
+
+                <!-- Right Axis -->
+                <line x1="305" y1="20" x2="305" y2="200" stroke="currentColor" class="text-slate-400" stroke-width="1.5" />
+                <text x="309" y="28" fill="#7c3aed" font-size="9" font-weight="bold">18.079</text>
+                <text x="309" y="198" fill="#7c3aed" font-size="9" font-weight="bold">18.075</text>
+                <text x="348" y="45" fill="#7c3aed" font-size="9.5" font-weight="bold" transform="rotate(90 348 45)">V(H₂O) / cm³ mol⁻¹</text>
+
+                <!-- Bottom Axis -->
+                <line x1="52" y1="200" x2="305" y2="200" stroke="currentColor" class="text-slate-400" stroke-width="1.5" />
+                <text x="49" y="213" fill="currentColor" class="text-slate-500" font-size="9.5">0</text>
+                <text x="168" y="213" fill="currentColor" class="text-slate-500" font-size="9.5">0.05</text>
+                <text x="295" y="213" fill="currentColor" class="text-slate-500" font-size="9.5">0.1</text>
+                <text x="135" y="227" fill="currentColor" class="text-slate-500" font-size="10.5" font-weight="bold">Molality, b / (mol kg⁻¹)</text>
+              </svg>
+            </div>
+          </div>
+        `
+      },
+
+      // SLIDE 8
+      {
+        section: "Thermodynamics of Mixing • Perfect Gases",
+        title: "Thermodynamics of Mixing & Initial State of Perfect Gases",
+        render: () => `
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
+            <ul class="lg:col-span-7 space-y-3.5 text-base sm:text-[16.5px] text-slate-700 dark:text-slate-200 leading-relaxed list-disc pl-6">
+              <li>Because closed systems at constant temperature and pressure evolve spontaneously toward lower Gibbs energy, evaluating how $G$ changes with composition allows us to quantify spontaneous mixing processes.</li>
+              <li>Consider two separate containers holding molar amounts $n_A$ and $n_B$ of two pure perfect gases at the same temperature $T$ and pressure $p$ (Figure 6).</li>
+              <li>Before mixing, each pure gas possesses a chemical potential expressed in terms of its standard chemical potential ($\\mu^\\ominus$ at $p^\\ominus = 1\\text{ bar}$) and relative pressure ($p/p^\\ominus$, denoted simply as $p$ in bars):
+                $$\\mu = \\mu^\\ominus + RT \\ln \\frac{p}{p^\\ominus} = \\mu^\\ominus + RT \\ln p$$
+              </li>
+              <li>Summing the molar contributions yields the total initial Gibbs energy ($G_i$) of the unmixed system:
+                $$G_i = n_A \\mu_A + n_B \\mu_B = n_A(\\mu_A^\\ominus + RT \\ln p) + n_B(\\mu_B^\\ominus + RT \\ln p)$$
+              </li>
+            </ul>
+            <div class="lg:col-span-5 bg-slate-50 dark:bg-slate-800/60 p-4 rounded-2xl border border-slate-200 dark:border-slate-700">
+              <div class="text-xs font-bold uppercase tracking-wider text-indigo-600 dark:text-indigo-400 mb-2">Figure 6: Mixing Two Perfect Gases</div>
+              <svg viewBox="0 0 360 235" class="w-full h-auto rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700">
+                <!-- Initial State Boxes -->
+                <rect x="35" y="25" width="120" height="68" rx="6" fill="#fef3c7" stroke="#d97706" stroke-width="2" />
+                <text x="68" y="63" fill="#92400e" font-size="13" font-weight="bold">nA, T, p</text>
+
+                <rect x="155" y="25" width="170" height="68" rx="6" fill="#dbeafe" stroke="#2563eb" stroke-width="2" />
+                <text x="212" y="63" fill="#1e40af" font-size="13" font-weight="bold">nB, T, p</text>
+                <text x="128" y="16" fill="currentColor" class="text-slate-500" font-size="10.5" font-weight="bold">Initial Unmixed State (Gi)</text>
+
+                <!-- Arrow -->
+                <path d="M 180 100 L 180 126" stroke="#4f46e5" stroke-width="3" />
+                <polygon points="173,122 187,122 180,133" fill="#4f46e5" />
+                <text x="193" y="120" fill="#4f46e5" font-size="10" font-weight="bold">Remove Partition</text>
+
+                <!-- Final State Box -->
+                <rect x="35" y="140" width="290" height="72" rx="8" fill="#d1fae5" stroke="#059669" stroke-width="2" />
+                <text x="95" y="180" fill="#065f46" font-size="13" font-weight="bold">T, pA, pB  with  pA + pB = p</text>
+                <text x="132" y="226" fill="currentColor" class="text-slate-500" font-size="10.5" font-weight="bold">Final Mixed State (Gf)</text>
+              </svg>
+            </div>
+          </div>
+        `
+      },
+
+      // SLIDE 9
+      {
+        section: "Thermodynamics of Mixing • Perfect Gases",
+        title: "Derivation and Implications of the Gibbs Energy of Mixing",
+        render: () => `
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
+            <ul class="lg:col-span-7 space-y-3 text-base sm:text-[16px] text-slate-700 dark:text-slate-200 leading-relaxed list-disc pl-6">
+              <li>After mixing at constant temperature $T$, the gases exert partial pressures $p_A$ and $p_B$ ($p_A + p_B = p$), giving a final Gibbs energy $G_f = n_A(\\mu_A^\\ominus + RT \\ln p_A) + n_B(\\mu_B^\\ominus + RT \\ln p_B)$.</li>
+              <li>Subtracting $G_f - G_i$ and substituting $n_J = x_J n$ along with Dalton's relation $\\frac{p_J}{p} = x_J$ yields the <strong>Gibbs energy of mixing ($\\Delta_{\\text{mix}}G$)</strong>:
+                $$\\Delta_{\\text{mix}}G = n_A RT \\ln \\frac{p_A}{p} + n_B RT \\ln \\frac{p_B}{p} = nRT(x_A \\ln x_A + x_B \\ln x_B)$$
+              </li>
+              <li>Because mole fractions are strictly less than unity ($x_J < 1$), both logarithms are negative, guaranteeing that $\\Delta_{\\text{mix}}G < 0$ across all compositions and temperatures (Figure 7).</li>
+              <li>This result proves quantitatively that perfect gases mix spontaneously in all proportions, reaching a maximum driving force of $\\Delta_{\\text{mix}}G = -nRT \\ln 2$ at an equimolar composition ($x_A = x_B = 0.5$).</li>
+            </ul>
+            <div class="lg:col-span-5 bg-slate-50 dark:bg-slate-800/60 p-4 rounded-2xl border border-slate-200 dark:border-slate-700 space-y-3">
+              <div class="flex items-center justify-between">
+                <span class="text-xs font-bold uppercase tracking-wider text-indigo-600 dark:text-indigo-400">Figure 7: ΔmixG / nRT vs. xA</span>
+                <span id="mixGReadout" class="text-xs font-mono px-2 py-0.5 rounded bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700">xA = 0.50 → -0.693</span>
+              </div>
+              <svg viewBox="0 0 360 220" class="w-full h-auto rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700">
+                <!-- Gridlines -->
+                <line x1="50" y1="68" x2="320" y2="68" stroke="#e2e8f0" stroke-dasharray="3,3" />
+                <line x1="50" y1="112" x2="320" y2="112" stroke="#e2e8f0" stroke-dasharray="3,3" />
+                <line x1="50" y1="156" x2="320" y2="156" stroke="#e2e8f0" stroke-dasharray="3,3" />
+                <line x1="185" y1="24" x2="185" y2="195" stroke="#e2e8f0" stroke-dasharray="3,3" />
+
+                <!-- ΔmixG/nRT Curve (x=0 -> 0, x=0.5 -> -0.693, x=1 -> 0) -->
+                <path id="mixGPath" fill="none" stroke="#4f46e5" stroke-width="2.5" />
+                <circle id="mixGDot" cx="185" cy="176" r="5" fill="#dc2626" />
+
+                <!-- Axes -->
+                <line x1="50" y1="24" x2="50" y2="195" stroke="currentColor" class="text-slate-400" stroke-width="1.5" />
+                <line x1="50" y1="24" x2="320" y2="24" stroke="currentColor" class="text-slate-400" stroke-width="1.5" />
+                <text x="35" y="28" fill="currentColor" class="text-slate-500" font-size="10">0</text>
+                <text x="24" y="72" fill="currentColor" class="text-slate-500" font-size="10">-0.2</text>
+                <text x="24" y="116" fill="currentColor" class="text-slate-500" font-size="10">-0.4</text>
+                <text x="24" y="160" fill="currentColor" class="text-slate-500" font-size="10">-0.6</text>
+                <text x="47" y="16" fill="currentColor" class="text-slate-500" font-size="10">0</text>
+                <text x="178" y="16" fill="currentColor" class="text-slate-500" font-size="10">0.5</text>
+                <text x="315" y="16" fill="currentColor" class="text-slate-500" font-size="10">1</text>
+                <text x="135" y="212" fill="currentColor" class="text-slate-500" font-size="10.5" font-weight="bold">Mole fraction of A, xA</text>
+                <text x="14" y="145" fill="currentColor" class="text-slate-500" font-size="10.5" font-weight="bold" transform="rotate(-90 14 145)">ΔmixG / nRT</text>
+              </svg>
+              <div class="flex items-center gap-3">
+                <label for="mixGSlider" class="text-xs font-semibold text-slate-600 dark:text-slate-300 whitespace-nowrap">Mole fraction xA:</label>
+                <input id="mixGSlider" type="range" min="1" max="99" value="50" class="w-full" oninput="updateMixGPlot(this.value)" />
+              </div>
+            </div>
+          </div>
+        `
+      },
+
+      // SLIDE 10
+      {
+        section: "Thermodynamics of Mixing • Perfect Gases",
+        title: "Entropy and Enthalpy of Mixing for Perfect Gases",
+        render: () => `
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
+            <ul class="lg:col-span-7 space-y-3.5 text-base sm:text-[16px] text-slate-700 dark:text-slate-200 leading-relaxed list-disc pl-6">
+              <li>Using $\\left(\\frac{\\partial G}{\\partial T}\\right)_{p, n} = -S$, differentiating $\\Delta_{\\text{mix}}G$ with respect to temperature yields the <strong>entropy of mixing ($\\Delta_{\\text{mix}}S$)</strong> for perfect gases initially at the same pressure:
+                $$\\Delta_{\\text{mix}}S = -\\left(\\frac{\\partial \\Delta_{\\text{mix}}G}{\\partial T}\\right)_{p, n_A, n_B} = -nR(x_A \\ln x_A + x_B \\ln x_B)$$
+              </li>
+              <li>Because $\\ln x < 0$, $\\Delta_{\\text{mix}}S > 0$ for all compositions (reaching $\\Delta_{\\text{mix}}S = nR \\ln 2$ when $x_A = x_B = \\frac{1}{2}$), reflecting the increased molecular disorder as gases disperse into each other (Figure 8).</li>
+              <li>Applying $\\Delta G = \\Delta H - T\\Delta S$ at constant temperature and pressure shows that the <strong>enthalpy of mixing ($\\Delta_{\\text{mix}}H$)</strong> for non-interacting perfect gases is strictly zero:
+                $$\\Delta_{\\text{mix}}H = \\Delta_{\\text{mix}}G + T\\Delta_{\\text{mix}}S = 0$$
+              </li>
+              <li>Because no heat is transferred to the surroundings ($\\Delta S_{\\text{surr}} = 0$), the entire driving force for spontaneous mixing arises from the entropy increase of the system itself.</li>
+            </ul>
+            <div class="lg:col-span-5 bg-slate-50 dark:bg-slate-800/60 p-4 rounded-2xl border border-slate-200 dark:border-slate-700">
+              <div class="text-xs font-bold uppercase tracking-wider text-emerald-600 dark:text-emerald-400 mb-2">Figure 8: ΔmixS / nR vs. Mole Fraction</div>
+              <svg viewBox="0 0 360 235" class="w-full h-auto rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700">
+                <!-- Gridlines -->
+                <line x1="50" y1="68" x2="320" y2="68" stroke="#e2e8f0" stroke-dasharray="3,3" />
+                <line x1="50" y1="112" x2="320" y2="112" stroke="#e2e8f0" stroke-dasharray="3,3" />
+                <line x1="50" y1="156" x2="320" y2="156" stroke="#e2e8f0" stroke-dasharray="3,3" />
+                <line x1="185" y1="24" x2="185" y2="198" stroke="#e2e8f0" stroke-dasharray="3,3" />
+
+                <!-- ΔmixS/nR Curve -->
+                <path id="mixSPath" fill="none" stroke="#059669" stroke-width="2.5" />
+                <circle cx="185" cy="46" r="4.5" fill="#dc2626" />
+                <text x="142" y="37" fill="#dc2626" font-size="10" font-weight="bold">Max = ln 2 ≈ 0.693</text>
+
+                <!-- Axes -->
+                <line x1="50" y1="24" x2="50" y2="198" stroke="currentColor" class="text-slate-400" stroke-width="1.5" />
+                <line x1="50" y1="198" x2="320" y2="198" stroke="currentColor" class="text-slate-400" stroke-width="1.5" />
+                <text x="30" y="72" fill="currentColor" class="text-slate-500" font-size="10">0.6</text>
+                <text x="30" y="116" fill="currentColor" class="text-slate-500" font-size="10">0.4</text>
+                <text x="30" y="160" fill="currentColor" class="text-slate-500" font-size="10">0.2</text>
+                <text x="36" y="201" fill="currentColor" class="text-slate-500" font-size="10">0</text>
+                <text x="47" y="211" fill="currentColor" class="text-slate-500" font-size="10">0</text>
+                <text x="178" y="211" fill="currentColor" class="text-slate-500" font-size="10">0.5</text>
+                <text x="315" y="211" fill="currentColor" class="text-slate-500" font-size="10">1</text>
+                <text x="135" y="227" fill="currentColor" class="text-slate-500" font-size="10.5" font-weight="bold">Mole fraction of A, xA</text>
+                <text x="14" y="140" fill="currentColor" class="text-slate-500" font-size="10.5" font-weight="bold" transform="rotate(-90 14 140)">ΔmixS / nR</text>
+              </svg>
+            </div>
+          </div>
+        `
+      },
+
+      // SLIDE 11
+      {
+        section: "Chemical Potentials of Liquids • Phase Equilibrium",
+        title: "Relating Liquid Chemical Potential to Vapour Pressure",
+        render: () => `
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
+            <ul class="lg:col-span-7 space-y-3.5 text-base sm:text-[16.5px] text-slate-700 dark:text-slate-200 leading-relaxed list-disc pl-6">
+              <li>To determine how the Gibbs energy of a liquid mixture depends on composition, we equate the chemical potential of each substance in the liquid phase with its chemical potential in the coexisting vapour phase at equilibrium (Figure 9).</li>
+              <li>For a pure liquid $A$ with chemical potential $\\mu_A^*$ and equilibrium vapour pressure $p_A^*$ (treating the vapour as a perfect gas), phase equilibrium requires $\\mu_A^* = \\mu_A^\\ominus + RT \\ln p_A^*$.</li>
+              <li>When a solute is present in the liquid mixture, the chemical potential of $A$ shifts to $\\mu_A$ and its equilibrium partial vapour pressure becomes $p_A$, preserving the equality $\\mu_A = \\mu_A^\\ominus + RT \\ln p_A$.</li>
+              <li>Eliminating the standard gas chemical potential ($\\mu_A^\\ominus = \\mu_A^* - RT \\ln p_A^*$) between these two equations expresses the chemical potential of liquid $A$ directly in terms of its vapour pressure ratio:
+                $$\\mu_A = \\mu_A^* + RT \\ln \\frac{p_A}{p_A^*}$$
+              </li>
+            </ul>
+            <div class="lg:col-span-5 bg-slate-50 dark:bg-slate-800/60 p-4 rounded-2xl border border-slate-200 dark:border-slate-700">
+              <div class="text-xs font-bold uppercase tracking-wider text-indigo-600 dark:text-indigo-400 mb-2">Figure 9: Liquid–Vapour Equilibrium</div>
+              <svg viewBox="0 0 360 235" class="w-full h-auto rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700">
+                <!-- Vessel -->
+                <rect x="65" y="22" width="120" height="190" rx="14" fill="none" stroke="currentColor" class="text-slate-500" stroke-width="2.5" />
+                <!-- Vapour Phase -->
+                <path d="M 67 36 Q 67 24 79 24 L 171 24 Q 183 24 183 36 L 183 115 L 67 115 Z" fill="#10b981" fill-opacity="0.16" />
+                <text x="92" y="72" fill="#047857" font-size="13" font-weight="bold">A(g) + B(g)</text>
+                <!-- Liquid Phase -->
+                <path d="M 67 115 L 183 115 L 183 198 Q 183 210 171 210 L 79 210 Q 67 210 67 198 Z" fill="#6366f1" fill-opacity="0.2" />
+                <text x="95" y="166" fill="#4338ca" font-size="13" font-weight="bold">A(l) + B(l)</text>
+
+                <!-- Callout Box -->
+                <rect x="205" y="55" width="135" height="125" rx="10" fill="#f1f5f9" stroke="#cbd5e1" stroke-width="1.5" />
+                <line x1="158" y1="70" x2="215" y2="70" stroke="#475569" stroke-width="1.5" />
+                <text x="222" y="74" fill="#0f172a" font-size="12" font-weight="bold">μA(g, pA)</text>
+
+                <text x="222" y="114" fill="#4f46e5" font-size="11.5" font-weight="bold">Equal at</text>
+                <text x="222" y="129" fill="#4f46e5" font-size="11.5" font-weight="bold">equilibrium</text>
+
+                <line x1="158" y1="164" x2="215" y2="164" stroke="#475569" stroke-width="1.5" />
+                <text x="222" y="168" fill="#0f172a" font-size="12" font-weight="bold">μA(l)</text>
+              </svg>
+            </div>
+          </div>
+        `
+      },
+
+      // SLIDE 12
+      {
+        section: "Chemical Potentials of Liquids • Ideal Solutions",
+        title: "Raoult's Law and Ideal Solutions",
+        render: () => `
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
+            <ul class="lg:col-span-7 space-y-3 text-base sm:text-[15.5px] text-slate-700 dark:text-slate-200 leading-relaxed list-disc pl-6">
+              <li>Experiments on structurally similar liquids (such as benzene and methylbenzene) led François Raoult to establish <strong>Raoult's law</strong> ($p_A = x_A p_A^*$), stating that partial vapour pressure is proportional to liquid mole fraction (Figure 10).</li>
+              <li>On a molecular scale, solute particles at the liquid surface physically block solvent molecules from escaping into the vapour phase without hindering the return of gas molecules to the liquid (Figure 11).</li>
+              <li>Mixtures obeying Raoult's law across the entire composition range are called <strong>ideal solutions</strong> and are defined thermodynamically by:
+                $$\\mu_A = \\mu_A^* + RT \\ln x_A$$
+              </li>
+              <li>Even in non-ideal mixtures, the excess component (the solvent) obeys Raoult's law increasingly closely as the solution becomes dilute and approaches purity.</li>
+            </ul>
+            <div class="lg:col-span-5 bg-slate-50 dark:bg-slate-800/60 p-4 rounded-2xl border border-slate-200 dark:border-slate-700 space-y-3">
+              <div class="flex items-center justify-between">
+                <span class="text-xs font-bold uppercase tracking-wider text-indigo-600 dark:text-indigo-400">Figure 10: Ideal Binary Vapour Pressure</span>
+                <span id="raoultReadout" class="text-xs font-mono px-2 py-0.5 rounded bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700">xA = 0.50</span>
+              </div>
+              <svg viewBox="0 0 360 215" class="w-full h-auto rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700">
+                <!-- Total Pressure Line (pB* = 100 at xA=0 -> y=40; pA* = 60 at xA=1 -> y=95) -->
+                <line x1="48" y1="40" x2="312" y2="95" stroke="#0f172a" stroke-width="2.2" />
+                <text x="135" y="52" fill="#0f172a" font-size="10.5" font-weight="bold">Total Pressure (pA + pB)</text>
+
+                <!-- Partial Pressure of A (0 at xA=0 -> y=185; pA* at xA=1 -> y=95) -->
+                <line x1="48" y1="185" x2="312" y2="95" stroke="#7c3aed" stroke-width="2.2" />
+                <text x="210" y="148" fill="#7c3aed" font-size="10.5" font-weight="bold">pA = xA pA*</text>
+
+                <!-- Partial Pressure of B (pB* at xA=0 -> y=40; 0 at xA=1 -> y=185) -->
+                <line x1="48" y1="40" x2="312" y2="185" stroke="#0d9488" stroke-width="2.2" />
+                <text x="72" y="135" fill="#0d9488" font-size="10.5" font-weight="bold">pB = xB pB*</text>
+
+                <!-- Interactive Cursor -->
+                <line id="raoultCursor" x1="180" y1="25" x2="180" y2="185" stroke="#ef4444" stroke-width="1.5" stroke-dasharray="4,3" />
+                <circle id="raoultDotTot" cx="180" cy="67.5" r="4" fill="#0f172a" />
+                <circle id="raoultDotA" cx="180" cy="140" r="4" fill="#7c3aed" />
+                <circle id="raoultDotB" cx="180" cy="112.5" r="4" fill="#0d9488" />
+
+                <!-- Labels -->
+                <text x="27" y="44" fill="#0d9488" font-size="10" font-weight="bold">pB*</text>
+                <text x="317" y="98" fill="#7c3aed" font-size="10" font-weight="bold">pA*</text>
+
+                <!-- Axes -->
+                <line x1="48" y1="25" x2="48" y2="185" stroke="currentColor" class="text-slate-400" stroke-width="1.5" />
+                <line x1="312" y1="25" x2="312" y2="185" stroke="currentColor" class="text-slate-400" stroke-width="1.5" />
+                <line x1="48" y1="185" x2="312" y2="185" stroke="currentColor" class="text-slate-400" stroke-width="1.5" />
+                <text x="45" y="198" fill="currentColor" class="text-slate-500" font-size="10">0</text>
+                <text x="309" y="198" fill="currentColor" class="text-slate-500" font-size="10">1</text>
+                <text x="125" y="210" fill="currentColor" class="text-slate-500" font-size="10.5" font-weight="bold">Mole fraction of A, xA</text>
+                <text x="15" y="125" fill="currentColor" class="text-slate-500" font-size="10.5" font-weight="bold" transform="rotate(-90 15 125)">Pressure</text>
+              </svg>
+              <div class="flex items-center gap-3">
+                <label for="raoultSlider" class="text-xs font-semibold text-slate-600 dark:text-slate-300 whitespace-nowrap">xA:</label>
+                <input id="raoultSlider" type="range" min="0" max="100" value="50" class="w-full" oninput="updateRaoultPlot(this.value)" />
+              </div>
+              <div class="text-[11px] text-slate-500 dark:text-slate-400 text-center">
+                <strong>Figure 11 (Surface Mechanism):</strong> Solute particles occupy surface sites and block solvent escape.
+              </div>
+            </div>
+          </div>
+        `
+      },
+
+      // SLIDE 13
+      {
+        section: "Chemical Potentials of Liquids • Ideal-Dilute Solutions",
+        title: "Deviations from Ideality and Henry's Law",
+        render: () => `
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
+            <ul class="lg:col-span-7 space-y-3 text-base sm:text-[16px] text-slate-700 dark:text-slate-200 leading-relaxed list-disc pl-6">
+              <li>Dissimilar liquids (such as carbon disulfide and acetone) show strong deviations from Raoult's law across intermediate compositions.</li>
+              <li>Investigating dilute real solutions led William Henry to establish <strong>Henry's law</strong> ($p_B = x_B K_B$), showing that at low concentrations a solute's vapour pressure is proportional to its mole fraction with an empirical <strong>Henry's law constant ($K_B$)</strong> equal to the tangent slope at $x_B = 0$ (Figure 12).</li>
+              <li>Mixtures where the solvent obeys Raoult's law ($p_A = x_A p_A^*$) and the solute obeys Henry's law ($p_B = x_B K_B$) are called <strong>ideal-dilute solutions</strong>.</li>
+              <li>This contrast occurs because in a dilute solution each solvent molecule is surrounded by nearly pure solvent, whereas each solute molecule is surrounded entirely by foreign solvent molecules (Figure 13).</li>
+            </ul>
+            <div class="lg:col-span-5 bg-slate-50 dark:bg-slate-800/60 p-4 rounded-2xl border border-slate-200 dark:border-slate-700 space-y-2">
+              <div class="text-xs font-bold uppercase tracking-wider text-teal-600 dark:text-teal-400">Figure 12: Henry's Law vs. Raoult's Law</div>
+              <svg viewBox="0 0 360 225" class="w-full h-auto rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700">
+                <!-- Henry's Law Tangent Line (0 at xB=0 -> y=195; KB at xB=1 -> y=25) -->
+                <line x1="48" y1="195" x2="312" y2="25" stroke="#0d9488" stroke-width="2" />
+                <text x="155" y="55" fill="#0d9488" font-size="10.5" font-weight="bold">Ideal-dilute (Henry)</text>
+                <text x="317" y="29" fill="#0d9488" font-size="10.5" font-weight="bold">KB</text>
+
+                <!-- Raoult's Law Line (0 at xB=0 -> y=195; pB* at xB=1 -> y=105) -->
+                <line x1="48" y1="195" x2="312" y2="105" stroke="#2563eb" stroke-width="2" />
+                <text x="165" y="178" fill="#2563eb" font-size="10.5" font-weight="bold">Ideal (Raoult)</text>
+                <text x="317" y="109" fill="#2563eb" font-size="10.5" font-weight="bold">pB*</text>
+
+                <!-- Real Solution Curve (tangent to Henry at x=0, tangent to Raoult at x=1) -->
+                <path d="M 48 195 Q 135 138 220 124 Q 275 115 312 105" fill="none" stroke="#9333ea" stroke-width="2.5" />
+                <text x="168" y="114" fill="#9333ea" font-size="11" font-weight="bold">Real</text>
+
+                <!-- Axes -->
+                <line x1="48" y1="18" x2="48" y2="195" stroke="currentColor" class="text-slate-400" stroke-width="1.5" />
+                <line x1="312" y1="18" x2="312" y2="195" stroke="currentColor" class="text-slate-400" stroke-width="1.5" />
+                <line x1="48" y1="195" x2="312" y2="195" stroke="currentColor" class="text-slate-400" stroke-width="1.5" />
+                <text x="45" y="208" fill="currentColor" class="text-slate-500" font-size="10">0</text>
+                <text x="309" y="208" fill="currentColor" class="text-slate-500" font-size="10">1</text>
+                <text x="125" y="220" fill="currentColor" class="text-slate-500" font-size="10.5" font-weight="bold">Mole fraction of B, xB</text>
+                <text x="15" y="125" fill="currentColor" class="text-slate-500" font-size="10.5" font-weight="bold" transform="rotate(-90 15 125)">Pressure</text>
+              </svg>
+              <div class="text-[11px] text-slate-500 dark:text-slate-400 text-center">
+                <strong>Figure 13 (Molecular Environment):</strong> Dilute solute particles are completely surrounded by solvent molecules.
+              </div>
+            </div>
+          </div>
+        `
+      },
+
+      // SLIDE 14
+      {
+        section: "Chemical Potentials of Liquids • Ideal-Dilute Solutions",
+        title: "Practical Applications of Henry's Law",
+        render: () => `
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
+            <ul class="lg:col-span-7 space-y-3.5 text-base sm:text-[16px] text-slate-700 dark:text-slate-200 leading-relaxed list-disc pl-6">
+              <li>Experimentally, Henry's law constants ($K_B$) are evaluated by extrapolating partial vapour pressures measured in dilute solutions to the pure-solute axis, as demonstrated for chloroform–acetone mixtures (Figure 14).</li>
+              <li>For practical laboratory and physiological calculations, Henry's law is frequently expressed in terms of solute molality ($b_B$) as $p_B = b_B K_B$.</li>
+              <li>Tabulated Henry's law constants provide a direct quantitative link between gas partial pressures and equilibrium gas solubilities in liquids.</li>
+              <li>Understanding Henry's law constants for gases dissolved in blood and body fats is essential for analyzing respiration under abnormal oxygen partial pressures—such as in deep-sea diving and high-altitude mountaineering—as well as predicting the potency and uptake of gaseous anaesthetics.</li>
+            </ul>
+            <div class="lg:col-span-5 bg-slate-50 dark:bg-slate-800/60 p-4 rounded-2xl border border-slate-200 dark:border-slate-700">
+              <div class="text-xs font-bold uppercase tracking-wider text-purple-600 dark:text-purple-400 mb-2">Figure 14: Chloroform–Acetone Vapour Pressures</div>
+              <svg viewBox="0 0 360 235" class="w-full h-auto rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700">
+                <!-- Raoult's Law Dashed Lines -->
+                <line x1="48" y1="32" x2="312" y2="195" stroke="#ec4899" stroke-width="1.3" stroke-dasharray="3,3" />
+                <line x1="48" y1="195" x2="312" y2="55" stroke="#ec4899" stroke-width="1.3" stroke-dasharray="3,3" />
+
+                <!-- Henry's Law Extrapolated Dashed Tangents -->
+                <line x1="48" y1="115" x2="312" y2="195" stroke="#0d9488" stroke-width="1.3" stroke-dasharray="4,3" />
+                <line x1="48" y1="195" x2="312" y2="112" stroke="#0d9488" stroke-width="1.3" stroke-dasharray="4,3" />
+
+                <!-- Experimental Curves (Negative Deviation) -->
+                <path d="M 48 32 Q 175 135 312 195" fill="none" stroke="#9333ea" stroke-width="2.3" />
+                <path d="M 48 195 Q 185 152 312 55" fill="none" stroke="#2563eb" stroke-width="2.3" />
+
+                <!-- Labels -->
+                <text x="65" y="34" fill="#9333ea" font-size="10" font-weight="bold">p*(acetone)</text>
+                <text x="215" y="54" fill="#2563eb" font-size="10" font-weight="bold">p*(CHCl₃)</text>
+                <text x="54" y="108" fill="#0d9488" font-size="9.5" font-weight="bold">K(acetone)</text>
+                <text x="242" y="138" fill="#0d9488" font-size="9.5" font-weight="bold">K(CHCl₃)</text>
+
+                <!-- Axes -->
+                <line x1="48" y1="20" x2="48" y2="195" stroke="currentColor" class="text-slate-400" stroke-width="1.5" />
+                <line x1="312" y1="20" x2="312" y2="195" stroke="currentColor" class="text-slate-400" stroke-width="1.5" />
+                <line x1="48" y1="195" x2="312" y2="195" stroke="currentColor" class="text-slate-400" stroke-width="1.5" />
+                <text x="45" y="208" fill="currentColor" class="text-slate-500" font-size="10">0</text>
+                <text x="309" y="208" fill="currentColor" class="text-slate-500" font-size="10">1.0</text>
+                <text x="115" y="223" fill="currentColor" class="text-slate-500" font-size="10.5" font-weight="bold">Mole fraction of CHCl₃</text>
+                <text x="15" y="130" fill="currentColor" class="text-slate-500" font-size="10.5" font-weight="bold" transform="rotate(-90 15 130)">Pressure / Torr</text>
+              </svg>
+            </div>
+          </div>
+        `
+      },
+
+      // SLIDE 15
+      {
+        section: "Practice Exercises • Problem 1",
+        title: "Practice Exercise 1: Partial Molar Volume & Total Solution Volume",
+        render: () => `
+          <div class="space-y-6">
+            <div class="p-5 sm:p-6 rounded-2xl bg-indigo-50/70 dark:bg-indigo-950/40 border border-indigo-200 dark:border-indigo-900/60 space-y-3">
+              <div class="text-xs font-bold uppercase tracking-wider text-indigo-600 dark:text-indigo-400">Problem Statement</div>
+              <p class="text-base sm:text-lg text-slate-800 dark:text-slate-100 leading-relaxed">
+                At $25^\\circ\\text{C}$, an aqueous ethanol mixture containing $n_W = 10.0\\text{ mol}$ of water and $n_E = 4.00\\text{ mol}$ of ethanol has partial molar volumes of $V_W = 17.5\\text{ cm}^3\\text{ mol}^{-1}$ and $V_E = 55.2\\text{ cm}^3\\text{ mol}^{-1}$. Calculate the total volume ($V$) of the binary mixture in $\\text{cm}^3$, and explain why this total volume differs from the sum of the pure component volumes ($V_W^* = 18.0\\text{ cm}^3\\text{ mol}^{-1}$, $V_E^* = 58.4\\text{ cm}^3\\text{ mol}^{-1}$).
+              </p>
+            </div>
+
+            <div class="flex flex-wrap items-center gap-3">
+              <div class="flex items-center gap-2 bg-slate-100 dark:bg-slate-800 px-3 py-1.5 rounded-xl border border-slate-200 dark:border-slate-700">
+                <label for="ex1Input" class="text-xs font-semibold text-slate-600 dark:text-slate-300">Your Answer $V$ ($\text{cm}^3$):</label>
+                <input id="ex1Input" type="number" step="0.1" placeholder="e.g. 395.8" class="w-28 px-2.5 py-1 rounded-lg text-sm font-mono bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-600 focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+                <button onclick="checkEx1Answer()" class="px-3 py-1 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold transition">Check</button>
+              </div>
+              <button onclick="toggleSolution('sol1', this)" class="px-5 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-900 dark:bg-indigo-600 dark:hover:bg-indigo-700 text-white font-semibold text-sm shadow-sm transition">
+                Show Step-by-Step Solution
+              </button>
+              <span id="ex1Feedback" class="text-xs font-semibold"></span>
+            </div>
+
+            <div id="sol1" class="hidden p-5 sm:p-6 rounded-2xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700 space-y-3 text-base text-slate-700 dark:text-slate-200 leading-relaxed">
+              <div class="text-xs font-bold uppercase tracking-wider text-emerald-600 dark:text-emerald-400">Worked Solution</div>
+              <ul class="space-y-2.5 list-disc pl-6">
+                <li>Using the integrated partial molar volume relation $V = n_W V_W + n_E V_E$, multiply each component's molar amount by its partial molar volume at the mixture composition:
+                  $$V = (10.0\\text{ mol})(17.5\\text{ cm}^3\\text{ mol}^{-1}) + (4.00\\text{ mol})(55.2\\text{ cm}^3\\text{ mol}^{-1}) = 175.0\\text{ cm}^3 + 220.8\\text{ cm}^3 = \\mathbf{395.8\\text{ cm}^3}$$
+                </li>
+                <li>Before mixing, the separate pure liquids occupied $V_{\\text{pure}} = (10.0)(18.0) + (4.00)(58.4) = 180.0 + 233.6 = 413.6\\text{ cm}^3$.</li>
+                <li>The mixture contracts by $17.8\\text{ cm}^3$ because hydrogen bonding and molecular packing between water and ethanol molecules bring them closer together than in their respective pure states.</li>
+              </ul>
+            </div>
+          </div>
+        `
+      },
+
+      // SLIDE 16
+      {
+        section: "Practice Exercises • Problem 2",
+        title: "Practice Exercise 2: Gibbs Energy & Entropy of Mixing Perfect Gases",
+        render: () => `
+          <div class="space-y-6">
+            <div class="p-5 sm:p-6 rounded-2xl bg-emerald-50/70 dark:bg-emerald-950/40 border border-emerald-200 dark:border-emerald-900/60 space-y-3">
+              <div class="text-xs font-bold uppercase tracking-wider text-emerald-600 dark:text-emerald-400">Problem Statement</div>
+              <p class="text-base sm:text-lg text-slate-800 dark:text-slate-100 leading-relaxed">
+                Two containers holding $2.00\\text{ mol}$ of $\\text{N}_2(\\text{g})$ and $3.00\\text{ mol}$ of $\\text{O}_2(\\text{g})$ (both treated as perfect gases) at $T = 298.15\\text{ K}$ and $p = 1.00\\text{ bar}$ are connected so the gases mix completely at constant temperature and pressure. Calculate the Gibbs energy of mixing ($\\Delta_{\\text{mix}}G$) in $\\text{kJ}$ and the entropy of mixing ($\\Delta_{\\text{mix}}S$) in $\\text{J K}^{-1}$ ($R = 8.314\\text{ J K}^{-1}\\text{ mol}^{-1}$).
+              </p>
+            </div>
+
+            <div class="flex flex-wrap items-center gap-3">
+              <div class="flex items-center gap-2 bg-slate-100 dark:bg-slate-800 px-3 py-1.5 rounded-xl border border-slate-200 dark:border-slate-700">
+                <label for="ex2Input" class="text-xs font-semibold text-slate-600 dark:text-slate-300">Your Answer $\\Delta_{\\text{mix}}G$ (kJ):</label>
+                <input id="ex2Input" type="number" step="0.01" placeholder="e.g. -8.34" class="w-28 px-2.5 py-1 rounded-lg text-sm font-mono bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-600 focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+                <button onclick="checkEx2Answer()" class="px-3 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold transition">Check</button>
+              </div>
+              <button onclick="toggleSolution('sol2', this)" class="px-5 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-900 dark:bg-indigo-600 dark:hover:bg-indigo-700 text-white font-semibold text-sm shadow-sm transition">
+                Show Step-by-Step Solution
+              </button>
+              <span id="ex2Feedback" class="text-xs font-semibold"></span>
+            </div>
+
+            <div id="sol2" class="hidden p-5 sm:p-6 rounded-2xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700 space-y-3 text-base text-slate-700 dark:text-slate-200 leading-relaxed">
+              <div class="text-xs font-bold uppercase tracking-wider text-emerald-600 dark:text-emerald-400">Worked Solution</div>
+              <ul class="space-y-2.5 list-disc pl-6">
+                <li>Calculate the total molar amount ($n = 2.00 + 3.00 = 5.00\\text{ mol}$) and individual mole fractions: $x(\\text{N}_2) = \\frac{2.00}{5.00} = 0.400$ and $x(\\text{O}_2) = \\frac{3.00}{5.00} = 0.600$.</li>
+                <li>Substitute these values into $\\Delta_{\\text{mix}}G = nRT(x_A \\ln x_A + x_B \\ln x_B)$:
+                  $$\\Delta_{\\text{mix}}G = (5.00\\text{ mol})(8.314\\text{ J K}^{-1}\\text{ mol}^{-1})(298.15\\text{ K})[0.400 \\ln(0.400) + 0.600 \\ln(0.600)]$$
+                  $$\\Delta_{\\text{mix}}G = (12\\,394\\text{ J})[-0.3665 - 0.3065] = -8341\\text{ J} = \\mathbf{-8.34\\text{ kJ}}$$
+                </li>
+                <li>Compute the entropy of mixing from $\\Delta_{\\text{mix}}S = -nR(x_A \\ln x_A + x_B \\ln x_B)$ (or $\\Delta_{\\text{mix}}S = -\\Delta_{\\text{mix}}G / T$ since $\\Delta_{\\text{mix}}H = 0$):
+                  $$\\Delta_{\\text{mix}}S = \\frac{8341\\text{ J}}{298.15\\text{ K}} = \\mathbf{+28.0\\text{ J K}^{-1}}$$
+                </li>
+              </ul>
+            </div>
+          </div>
+        `
+      },
+
+      // SLIDE 17
+      {
+        section: "Practice Exercises • Problem 3",
+        title: "Practice Exercise 3: Raoult's Law & Henry's Law Vapour Pressures",
+        render: () => `
+          <div class="space-y-6">
+            <div class="p-5 sm:p-6 rounded-2xl bg-amber-50/70 dark:bg-amber-950/40 border border-amber-200 dark:border-amber-900/60 space-y-3">
+              <div class="text-xs font-bold uppercase tracking-wider text-amber-600 dark:text-amber-400">Problem Statement</div>
+              <p class="text-base sm:text-lg text-slate-800 dark:text-slate-100 leading-relaxed">
+                In a dilute aqueous solution at $25^\\circ\\text{C}$, the mole fraction of dissolved oxygen ($\\text{O}_2$) is $x_B = 2.50 \\times 10^{-5}$. Given that the Henry's law constant for $\\text{O}_2$ in water at $25^\\circ\\text{C}$ is $K_B = 4.34 \\times 10^4\\text{ bar}$ and the vapour pressure of pure water is $p_A^* = 0.0317\\text{ bar}$, calculate the equilibrium partial pressure of oxygen ($p_B$) above the solution using Henry's law and the partial vapour pressure of water ($p_A$) using Raoult's law.
+              </p>
+            </div>
+
+            <div class="flex flex-wrap items-center gap-3">
+              <div class="flex items-center gap-2 bg-slate-100 dark:bg-slate-800 px-3 py-1.5 rounded-xl border border-slate-200 dark:border-slate-700">
+                <label for="ex3Input" class="text-xs font-semibold text-slate-600 dark:text-slate-300">Your Answer $p_B$ (bar):</label>
+                <input id="ex3Input" type="number" step="0.01" placeholder="e.g. 1.09" class="w-28 px-2.5 py-1 rounded-lg text-sm font-mono bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-600 focus:outline-none focus:ring-2 focus:ring-amber-500" />
+                <button onclick="checkEx3Answer()" class="px-3 py-1 rounded-lg bg-amber-600 hover:bg-amber-700 text-white text-xs font-semibold transition">Check</button>
+              </div>
+              <button onclick="toggleSolution('sol3', this)" class="px-5 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-900 dark:bg-indigo-600 dark:hover:bg-indigo-700 text-white font-semibold text-sm shadow-sm transition">
+                Show Step-by-Step Solution
+              </button>
+              <span id="ex3Feedback" class="text-xs font-semibold"></span>
+            </div>
+
+            <div id="sol3" class="hidden p-5 sm:p-6 rounded-2xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700 space-y-3 text-base text-slate-700 dark:text-slate-200 leading-relaxed">
+              <div class="text-xs font-bold uppercase tracking-wider text-emerald-600 dark:text-emerald-400">Worked Solution</div>
+              <ul class="space-y-2.5 list-disc pl-6">
+                <li>Because the solution is dilute, the minor solute ($\\text{O}_2$) obeys Henry's law ($p_B = x_B K_B$):
+                  $$p_B = (2.50 \\times 10^{-5})(4.34 \\times 10^4\\text{ bar}) = \\mathbf{1.09\\text{ bar}}$$
+                </li>
+                <li>The solvent (water) has a mole fraction $x_A = 1 - x_B = 1 - 2.50 \\times 10^{-5} \\approx 0.999975$ and obeys Raoult's law ($p_A = x_A p_A^*$):
+                  $$p_A = (0.999975)(0.0317\\text{ bar}) = \\mathbf{0.0317\\text{ bar}}$$
+                </li>
+                <li>This example illustrates an ideal-dilute solution where the solute's partial pressure is governed by $K_B$ while the solvent's partial pressure remains virtually equal to that of pure water.</li>
+              </ul>
+            </div>
+          </div>
+        `
+      }
+    ];
+
+    let currentSlideIndex = 0;
+
+    const slideCard = document.getElementById('slideCard');
+    const slideSectionTag = document.getElementById('slideSectionTag');
+    const slideTitle = document.getElementById('slideTitle');
+    const slideBody = document.getElementById('slideBody');
+    const slideCounter = document.getElementById('slideCounter');
+    const progressBar = document.getElementById('progressBar');
+    const prevBtn = document.getElementById('prevBtn');
+    const nextBtn = document.getElementById('nextBtn');
+    const tocList = document.getElementById('tocList');
+    const tocSidebar = document.getElementById('tocSidebar');
+    const sidebarBackdrop = document.getElementById('sidebarBackdrop');
+
+    function renderMath(element) {
+      if (window.renderMathInElement) {
+        renderMathInElement(element, {
+          delimiters: [
+            { left: '$$', right: '$$', display: true },
+            { left: '$', right: '$', display: false }
+          ],
+          throwOnError: false
+        });
+      }
+    }
+
+    function buildTOC() {
+      tocList.innerHTML = slides.map((s, idx) => `
+        <button onclick="goToSlide(${idx}); closeSidebar();" class="w-full text-left p-2.5 rounded-xl text-sm transition flex items-start gap-2.5 ${idx === currentSlideIndex ? 'bg-indigo-50 dark:bg-indigo-950/70 text-indigo-700 dark:text-indigo-300 font-semibold border border-indigo-200 dark:border-indigo-800' : 'hover:bg-slate-100 dark:hover:bg-slate-800/70 text-slate-700 dark:text-slate-300'}">
+          <span class="font-mono text-xs px-1.5 py-0.5 rounded bg-slate-200/70 dark:bg-slate-800 text-slate-600 dark:text-slate-400 mt-0.5">${String(idx + 1).padStart(2, '0')}</span>
+          <span class="leading-snug">${s.title}</span>
+        </button>
+      `).join('');
+    }
+
+    function drawMixingCurves() {
+      // Slide 9: ΔmixG / nRT curve
+      const gPath = document.getElementById('mixGPath');
+      if (gPath) {
+        let d = "";
+        for (let i = 1; i <= 99; i++) {
+          const xA = i / 100;
+          const xB = 1 - xA;
+          const val = xA * Math.log(xA) + xB * Math.log(xB); // 0 to -0.693
+          const px = 50 + xA * 270;
+          const py = 24 - val * 220; // -0.693 -> y = 176.5
+          d += (i === 1 ? `M 50 24 L ${px.toFixed(1)} ${py.toFixed(1)}` : ` L ${px.toFixed(1)} ${py.toFixed(1)}`);
+        }
+        d += " L 320 24";
+        gPath.setAttribute('d', d);
+      }
+
+      // Slide 10: ΔmixS / nR curve
+      const sPath = document.getElementById('mixSPath');
+      if (sPath) {
+        let d = "";
+        for (let i = 1; i <= 99; i++) {
+          const xA = i / 100;
+          const xB = 1 - xA;
+          const val = -(xA * Math.log(xA) + xB * Math.log(xB)); // 0 to +0.693
+          const px = 50 + xA * 270;
+          const py = 198 - val * 220; // +0.693 -> y = 45.5
+          d += (i === 1 ? `M 50 198 L ${px.toFixed(1)} ${py.toFixed(1)}` : ` L ${px.toFixed(1)} ${py.toFixed(1)}`);
+        }
+        d += " L 320 198";
+        sPath.setAttribute('d', d);
+      }
+    }
+
+    function renderSlide(index) {
+      currentSlideIndex = Math.max(0, Math.min(slides.length - 1, index));
+      const slide = slides[currentSlideIndex];
+
+      slideSectionTag.textContent = slide.section;
+      slideTitle.textContent = slide.title;
+      slideBody.innerHTML = slide.render();
+
+      slideBody.classList.remove('slide-fade-in');
+      void slideBody.offsetWidth;
+      slideBody.classList.add('slide-fade-in');
+
+      slideCounter.textContent = `Slide ${currentSlideIndex + 1} / ${slides.length}`;
+      progressBar.style.width = `${((currentSlideIndex + 1) / slides.length) * 100}%`;
+
+      prevBtn.disabled = currentSlideIndex === 0;
+      nextBtn.disabled = currentSlideIndex === slides.length - 1;
+
+      if (currentSlideIndex === 0) updateFig1(50);
+      if (currentSlideIndex === 8) { drawMixingCurves(); updateMixGPlot(50); }
+      if (currentSlideIndex === 9) drawMixingCurves();
+      if (currentSlideIndex === 11) updateRaoultPlot(50);
+
+      renderMath(slideCard);
+      buildTOC();
+    }
+
+    function goToSlide(index) {
+      renderSlide(index);
+    }
+
+    // Slide 1 Interactive Plot
+    window.updateFig1 = function(val) {
+      const x = parseFloat(val) / 100;
+      const cursor = document.getElementById('fig1Cursor');
+      const dotW = document.getElementById('fig1DotW');
+      const dotE = document.getElementById('fig1DotE');
+      const readout = document.getElementById('fig1Readout');
+      const values = document.getElementById('fig1Values');
+      if (!cursor) return;
+
+      const px = 48 + x * 264;
+      cursor.setAttribute('x1', px);
+      cursor.setAttribute('x2', px);
+
+      // Approximate Water partial molar volume (18 at x=0 down to 14 at x=1)
+      const vW = 18.0 - 2.6 * x - 1.4 * Math.pow(x, 2.2);
+      const pyW = 65 + ((18.0 - vW) / 4.0) * 130;
+      dotW.setAttribute('cx', px);
+      dotW.setAttribute('cy', pyW);
+
+      // Approximate Ethanol partial molar volume (dip near x=0.08 to ~53.6, rising to 58 at x=1)
+      let vE;
+      if (x < 0.1) {
+        vE = 54.7 - 11.0 * x;
+      } else {
+        vE = 53.6 + 4.4 * Math.pow((x - 0.1) / 0.9, 0.72);
+      }
+      const pyE = 195 - ((vE - 54.0) / 4.0) * 170;
+      dotE.setAttribute('cx', px);
+      dotE.setAttribute('cy', Math.max(22, Math.min(196, pyE)));
+
+      readout.textContent = `x(EtOH) = ${x.toFixed(2)}`;
+      values.textContent = `V(H₂O) ≈ ${vW.toFixed(1)} cm³ mol⁻¹  |  V(EtOH) ≈ ${vE.toFixed(1)} cm³ mol⁻¹`;
+    };
+
+    // Slide 9 Interactive ΔmixG Plot
+    window.updateMixGPlot = function(val) {
+      const xA = parseFloat(val) / 100;
+      const xB = 1 - xA;
+      const gNorm = xA * Math.log(xA) + xB * Math.log(xB);
+      const dot = document.getElementById('mixGDot');
+      const readout = document.getElementById('mixGReadout');
+      if (!dot) return;
+
+      const px = 50 + xA * 270;
+      const py = 24 - gNorm * 220;
+      dot.setAttribute('cx', px);
+      dot.setAttribute('cy', py);
+      readout.textContent = `xA = ${xA.toFixed(2)} → ${gNorm.toFixed(3)}`;
+    };
+
+    // Slide 12 Interactive Raoult's Law Plot
+    window.updateRaoultPlot = function(val) {
+      const xA = parseFloat(val) / 100;
+      const cursor = document.getElementById('raoultCursor');
+      const dotTot = document.getElementById('raoultDotTot');
+      const dotA = document.getElementById('raoultDotA');
+      const dotB = document.getElementById('raoultDotB');
+      const readout = document.getElementById('raoultReadout');
+      if (!cursor) return;
+
+      const px = 48 + xA * 264;
+      const pyTot = 40 + xA * 55;
+      const pyA = 185 - xA * 90;
+      const pyB = 40 + xA * 145;
+
+      cursor.setAttribute('x1', px);
+      cursor.setAttribute('x2', px);
+      dotTot.setAttribute('cx', px);
+      dotTot.setAttribute('cy', pyTot);
+      dotA.setAttribute('cx', px);
+      dotA.setAttribute('cy', pyA);
+      dotB.setAttribute('cx', px);
+      dotB.setAttribute('cy', pyB);
+      readout.textContent = `xA = ${xA.toFixed(2)} | xB = ${(1 - xA).toFixed(2)}`;
+    };
+
+    // Exercise Checkers & Solution Toggles
+    window.toggleSolution = function(id, btn) {
+      const el = document.getElementById(id);
+      if (!el) return;
+      const isHidden = el.classList.contains('hidden');
+      if (isHidden) {
+        el.classList.remove('hidden');
+        btn.textContent = 'Hide Step-by-Step Solution';
+        renderMath(el);
+      } else {
+        el.classList.add('hidden');
+        btn.textContent = 'Show Step-by-Step Solution';
+      }
+    };
+
+    window.checkEx1Answer = function() {
+      const val = parseFloat(document.getElementById('ex1Input').value);
+      const fb = document.getElementById('ex1Feedback');
+      if (isNaN(val)) {
+        fb.textContent = 'Please enter a numerical volume in cm³.';
+        fb.className = 'text-xs font-semibold text-amber-600 dark:text-amber-400';
+        return;
+      }
+      if (Math.abs(val - 395.8) <= 0.5) {
+        fb.textContent = '✓ Correct! V = 395.8 cm³ (17.8 cm³ contraction upon mixing).';
+        fb.className = 'text-xs font-semibold text-emerald-600 dark:text-emerald-400';
+      } else {
+        fb.textContent = '✗ Not quite. Multiply nW·VW + nE·VE using the partial molar volumes.';
+        fb.className = 'text-xs font-semibold text-rose-600 dark:text-rose-400';
+      }
+    };
+
+    window.checkEx2Answer = function() {
+      const val = parseFloat(document.getElementById('ex2Input').value);
+      const fb = document.getElementById('ex2Feedback');
+      if (isNaN(val)) {
+        fb.textContent = 'Please enter a numerical value in kJ.';
+        fb.className = 'text-xs font-semibold text-amber-600 dark:text-amber-400';
+        return;
+      }
+      if (Math.abs(val - (-8.34)) <= 0.08) {
+        fb.textContent = '✓ Correct! ΔmixG = -8.34 kJ and ΔmixS = +28.0 J K⁻¹.';
+        fb.className = 'text-xs font-semibold text-emerald-600 dark:text-emerald-400';
+      } else {
+        fb.textContent = '✗ Check your sign and units: ΔmixG must be negative and expressed in kJ.';
+        fb.className = 'text-xs font-semibold text-rose-600 dark:text-rose-400';
+      }
+    };
+
+    window.checkEx3Answer = function() {
+      const val = parseFloat(document.getElementById('ex3Input').value);
+      const fb = document.getElementById('ex3Feedback');
+      if (isNaN(val)) {
+        fb.textContent = 'Please enter a numerical pressure in bar.';
+        fb.className = 'text-xs font-semibold text-amber-600 dark:text-amber-400';
+        return;
+      }
+      if (Math.abs(val - 1.09) <= 0.03) {
+        fb.textContent = '✓ Correct! p(O₂) = 1.09 bar via Henry’s law.';
+        fb.className = 'text-xs font-semibold text-emerald-600 dark:text-emerald-400';
+      } else {
+        fb.textContent = '✗ Not quite. Multiply xB by KB using Henry’s law (pB = xB·KB).';
+        fb.className = 'text-xs font-semibold text-rose-600 dark:text-rose-400';
+      }
+    };
+
+    // Sidebar & Navigation Controls
+    function openSidebar() {
+      tocSidebar.classList.remove('-translate-x-full');
+      sidebarBackdrop.classList.remove('hidden');
+    }
+    function closeSidebar() {
+      tocSidebar.classList.add('-translate-x-full');
+      sidebarBackdrop.classList.add('hidden');
+    }
+
+    document.getElementById('toggleSidebarBtn').addEventListener('click', openSidebar);
+    document.getElementById('closeSidebarBtn').addEventListener('click', closeSidebar);
+    sidebarBackdrop.addEventListener('click', closeSidebar);
+
+    prevBtn.addEventListener('click', () => goToSlide(currentSlideIndex - 1));
+    nextBtn.addEventListener('click', () => goToSlide(currentSlideIndex + 1));
+
+    document.addEventListener('keydown', (e) => {
+      if (e.target.tagName === 'INPUT') return;
+      if (e.key === 'ArrowRight' || e.key === ' ') {
+        e.preventDefault();
+        if (currentSlideIndex < slides.length - 1) goToSlide(currentSlideIndex + 1);
+      } else if (e.key === 'ArrowLeft') {
+        e.preventDefault();
+        if (currentSlideIndex > 0) goToSlide(currentSlideIndex - 1);
+      } else if (e.key === 'Escape') {
+        closeSidebar();
+      }
+    });
+
+    document.getElementById('themeToggleBtn').addEventListener('click', () => {
+      document.documentElement.classList.toggle('dark');
+    });
+
+    window.addEventListener('DOMContentLoaded', () => {
+      renderSlide(0);
+    });
+  </script>
+</body>
+</html>

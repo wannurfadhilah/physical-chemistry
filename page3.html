@@ -1,0 +1,959 @@
+<!DOCTYPE html>
+<html lang="en" class="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Equilibrium Electrochemistry</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Inter & JetBrains Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet" />
+  <!-- KaTeX CSS & JS -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" />
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          },
+          colors: {
+            brand: {
+              50: '#eef2ff',
+              100: '#e0e7ff',
+              500: '#4f46e5',
+              600: '#4338ca',
+              700: '#3730a3',
+              900: '#1e1b4b',
+            }
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    body {
+      font-family: 'Inter', sans-serif;
+      transition: background-color 0.25s ease, color 0.25s ease;
+    }
+    .katex { font-size: 1.05em; }
+    .katex-display {
+      margin: 0.65em 0 !important;
+      overflow-x: auto;
+      overflow-y: hidden;
+    }
+    .slide-fade-in {
+      animation: fadeSlide 0.28s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    @keyframes fadeSlide {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    @keyframes flowDash {
+      to { stroke-dashoffset: -24; }
+    }
+    .electron-flow-active {
+      stroke-dasharray: 6 6;
+      animation: flowDash 0.8s linear infinite;
+    }
+    input[type="range"] {
+      -webkit-appearance: none;
+      appearance: none;
+      height: 6px;
+      border-radius: 999px;
+      background: #cbd5e1;
+      outline: none;
+    }
+    .dark input[type="range"] { background: #475569; }
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      background: #4f46e5;
+      cursor: pointer;
+      border: 2px solid #ffffff;
+      box-shadow: 0 2px 5px rgba(0, 0, 0, 0.25);
+    }
+    .dark input[type="range"]::-webkit-slider-thumb {
+      background: #818cf8;
+      border-color: #0f172a;
+    }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-800 dark:bg-slate-950 dark:text-slate-100 min-h-screen flex flex-col overflow-x-hidden">
+
+  <!-- Top Progress Bar -->
+  <div class="fixed top-0 left-0 right-0 h-1.5 bg-slate-200 dark:bg-slate-800 z-50">
+    <div id="progressBar" class="h-full bg-indigo-600 dark:bg-indigo-400 transition-all duration-300" style="width: 7.69%;"></div>
+  </div>
+
+  <!-- Header Navigation Bar -->
+  <header class="sticky top-1.5 z-40 bg-white/90 dark:bg-slate-900/90 backdrop-blur-md border-b border-slate-200 dark:border-slate-800 px-4 sm:px-6 py-3 flex items-center justify-between gap-3">
+    <div class="flex items-center gap-3">
+      <button id="toggleSidebarBtn" aria-label="Toggle Table of Contents" class="p-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 transition flex items-center gap-2 text-sm font-medium">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h10" />
+        </svg>
+        <span class="hidden sm:inline">Contents</span>
+      </button>
+      <div class="hidden md:flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-indigo-600 dark:text-indigo-400">
+        <span>Physical Chemistry</span>
+        <span class="text-slate-400">•</span>
+        <span>Equilibrium Electrochemistry</span>
+      </div>
+    </div>
+
+    <div class="flex items-center gap-2 sm:gap-3">
+      <span id="slideCounter" class="px-3 py-1.5 rounded-xl bg-indigo-50 dark:bg-indigo-950/60 text-indigo-700 dark:text-indigo-300 font-mono text-xs sm:text-sm font-semibold border border-indigo-200/70 dark:border-indigo-800/60">
+        Slide 1 / 13
+      </span>
+
+      <button id="themeToggleBtn" aria-label="Toggle Dark Mode" class="p-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 transition">
+        <svg class="w-5 h-5 hidden dark:block text-amber-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M12 3v2.25m6.364.386l-1.591 1.591M21 12h-2.25m-.386 6.364l-1.591-1.591M12 18.75V21m-4.773-4.227l-1.591 1.591M5.25 12H3m4.227-4.773L5.636 5.636M15.75 12a3.75 3.75 0 11-7.5 0 3.75 3.75 0 017.5 0z" />
+        </svg>
+        <svg class="w-5 h-5 block dark:hidden text-slate-700" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M21.752 15.002A9.718 9.718 0 0118 15.75c-5.385 0-9.75-4.365-9.75-9.75 0-1.33.266-2.597.748-3.752A9.753 9.753 0 003 11.25C3 16.635 7.365 21 12.75 21a9.753 9.753 0 009.002-5.998z" />
+        </svg>
+      </button>
+    </div>
+  </header>
+
+  <!-- Collapsible Sidebar Drawer -->
+  <div id="sidebarBackdrop" class="fixed inset-0 bg-slate-900/50 backdrop-blur-xs z-40 hidden transition-opacity"></div>
+  <aside id="tocSidebar" class="fixed top-0 left-0 bottom-0 w-80 sm:w-96 bg-white dark:bg-slate-900 border-r border-slate-200 dark:border-slate-800 z-50 transform -translate-x-full transition-transform duration-300 flex flex-col shadow-2xl">
+    <div class="p-4 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between">
+      <div>
+        <h2 class="font-bold text-base text-slate-900 dark:text-white">Lecture Outline</h2>
+        <p class="text-xs text-slate-500 dark:text-slate-400">Select a slide to jump directly</p>
+      </div>
+      <button id="closeSidebarBtn" class="p-2 rounded-xl hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-500">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+        </svg>
+      </button>
+    </div>
+    <nav id="tocList" class="flex-1 overflow-y-auto p-3 space-y-1.5"></nav>
+  </aside>
+
+  <!-- Main Slide Stage -->
+  <main class="flex-1 flex flex-col items-center justify-center px-4 sm:px-8 py-6 sm:py-8 max-w-6xl w-full mx-auto">
+    <div id="slideCard" class="w-full bg-white dark:bg-slate-900 rounded-3xl shadow-xl shadow-slate-200/60 dark:shadow-black/40 border border-slate-200/90 dark:border-slate-800 p-6 sm:p-10 md:p-12 transition-all">
+      <div id="slideHeader" class="mb-6 pb-4 border-b border-slate-100 dark:border-slate-800">
+        <div id="slideBadge" class="inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-semibold bg-indigo-50 dark:bg-indigo-950/80 text-indigo-700 dark:text-indigo-300 mb-3">
+          Fundamentals
+        </div>
+        <h1 id="slideTitle" class="text-2xl sm:text-3xl md:text-4xl font-extrabold tracking-tight text-slate-900 dark:text-white leading-tight">
+          Equilibrium Electrochemistry
+        </h1>
+      </div>
+
+      <div id="slideBody" class="slide-fade-in"></div>
+    </div>
+  </main>
+
+  <!-- Bottom Navigation Footer -->
+  <footer class="sticky bottom-0 z-30 bg-white/90 dark:bg-slate-900/90 backdrop-blur-md border-t border-slate-200 dark:border-slate-800 px-4 sm:px-8 py-3">
+    <div class="max-w-6xl mx-auto flex items-center justify-between gap-4">
+      <button id="prevBtn" class="px-4 sm:px-5 py-2.5 rounded-xl font-semibold text-sm flex items-center gap-2 bg-slate-100 hover:bg-slate-200 disabled:opacity-40 disabled:pointer-events-none dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-800 dark:text-slate-100 transition">
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M15.75 19.5L8.25 12l7.5-7.5" />
+        </svg>
+        <span>Previous</span>
+      </button>
+
+      <div class="hidden sm:flex items-center gap-2 text-xs text-slate-500 dark:text-slate-400">
+        <span>Use</span>
+        <kbd class="px-2 py-0.5 rounded bg-slate-100 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 font-mono text-xs">←</kbd>
+        <kbd class="px-2 py-0.5 rounded bg-slate-100 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 font-mono text-xs">→</kbd>
+        <span>or</span>
+        <kbd class="px-2 py-0.5 rounded bg-slate-100 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 font-mono text-xs">Space</kbd>
+        <span>to navigate</span>
+      </div>
+
+      <button id="nextBtn" class="px-4 sm:px-5 py-2.5 rounded-xl font-semibold text-sm flex items-center gap-2 bg-indigo-600 hover:bg-indigo-700 disabled:opacity-40 disabled:pointer-events-none text-white shadow-md shadow-indigo-500/20 transition">
+        <span>Next</span>
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M8.25 4.5l7.5 7.5-7.5 7.5" />
+        </svg>
+      </button>
+    </div>
+  </footer>
+
+  <script>
+    const slides = [
+      // SLIDE 1: Title Slide
+      {
+        badge: "Physical Chemistry • Lecture Deck",
+        title: "Equilibrium Electrochemistry",
+        render: () => `
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center py-4 sm:py-8">
+            <div class="lg:col-span-7 space-y-6">
+              <p class="text-lg sm:text-xl text-slate-600 dark:text-slate-300 leading-relaxed">
+                Electrochemical Cells, Electromotive Force, and the Nernst Equation
+              </p>
+              <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-2">
+                <div class="p-4 rounded-2xl bg-indigo-50/70 dark:bg-indigo-950/40 border border-indigo-100 dark:border-indigo-900/60">
+                  <div class="text-xs font-bold uppercase tracking-wider text-indigo-600 dark:text-indigo-400 mb-1">Cells & Electrodes</div>
+                  <div class="text-sm font-semibold text-slate-900 dark:text-white">Redox Couples & Notation</div>
+                </div>
+                <div class="p-4 rounded-2xl bg-emerald-50/70 dark:bg-emerald-950/40 border border-emerald-100 dark:border-emerald-900/60">
+                  <div class="text-xs font-bold uppercase tracking-wider text-emerald-600 dark:text-emerald-400 mb-1">Thermodynamics</div>
+                  <div class="text-sm font-semibold text-slate-900 dark:text-white">emf, $\\Delta_r G$ & Nernst Equation</div>
+                </div>
+                <div class="p-4 rounded-2xl bg-amber-50/70 dark:bg-amber-950/40 border border-amber-100 dark:border-amber-900/60">
+                  <div class="text-xs font-bold uppercase tracking-wider text-amber-600 dark:text-amber-400 mb-1">Exercises</div>
+                  <div class="text-sm font-semibold text-slate-900 dark:text-white">3 Interactive Problems</div>
+                </div>
+              </div>
+              <div class="flex flex-wrap items-center gap-3 pt-2">
+                <button onclick="goToSlide(1)" class="px-5 py-3 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-semibold text-sm shadow-md shadow-indigo-500/20 transition">
+                  Start Lecture →
+                </button>
+                <button onclick="openSidebar()" class="px-5 py-3 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 font-semibold text-sm transition">
+                  View All 13 Slides
+                </button>
+              </div>
+            </div>
+            <div class="lg:col-span-5 flex justify-center">
+              <svg viewBox="0 0 320 220" class="w-full max-w-sm h-auto rounded-2xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700 p-2">
+                <!-- Minimalist circuit graphic -->
+                <rect x="35" y="95" width="90" height="95" rx="10" fill="#dbeafe" fill-opacity="0.6" stroke="#3b82f6" stroke-width="2" />
+                <rect x="195" y="95" width="90" height="95" rx="10" fill="#fef3c7" fill-opacity="0.6" stroke="#f59e0b" stroke-width="2" />
+                <!-- Electrodes -->
+                <rect x="70" y="70" width="18" height="95" rx="4" fill="#64748b" />
+                <rect x="232" y="70" width="18" height="95" rx="4" fill="#d97706" />
+                <!-- Salt Bridge -->
+                <path d="M 108 135 L 108 82 Q 108 72 118 72 L 202 72 Q 212 72 212 82 L 212 135" fill="none" stroke="#94a3b8" stroke-width="10" stroke-linecap="round" />
+                <!-- External Wire & Voltmeter -->
+                <path d="M 79 70 L 79 34 L 138 34" fill="none" stroke="#4f46e5" stroke-width="3" class="electron-flow-active" />
+                <path d="M 182 34 L 241 34 L 241 70" fill="none" stroke="#4f46e5" stroke-width="3" class="electron-flow-active" />
+                <circle cx="160" cy="34" r="20" fill="#ffffff" stroke="#4f46e5" stroke-width="2.5" />
+                <text x="154" y="39" fill="#4f46e5" font-size="14" font-weight="bold">V</text>
+                <text x="64" y="206" fill="#334155" font-size="11" font-weight="bold">Anode (−)</text>
+                <text x="210" y="206" fill="#334155" font-size="11" font-weight="bold">Cathode (+)</text>
+                <text x="103" y="26" fill="#4f46e5" font-size="11" font-weight="bold">e⁻</text>
+                <text x="208" y="26" fill="#4f46e5" font-size="11" font-weight="bold">e⁻</text>
+              </svg>
+            </div>
+          </div>
+        `
+      },
+
+      // SLIDE 2: Introduction to Electrochemical Cells
+      {
+        badge: "Fundamentals",
+        title: "Introduction to Electrochemical Cells",
+        render: () => `
+          <ul class="space-y-4 text-base sm:text-lg text-slate-700 dark:text-slate-200 leading-relaxed list-disc pl-6">
+            <li>Precise measurements of electrical currents and potential differences (voltages) allow electrochemical methods to determine thermodynamic properties of reactions that are often inaccessible by other experimental techniques.</li>
+            <li>An <strong>electrochemical cell</strong> consists of two metallic conductors called <strong>electrodes</strong> placed in contact with an ionic conductor called an <strong>electrolyte</strong> (which may be a solution, a liquid, or a solid).</li>
+            <li>An electrode together with its surrounding electrolyte forms an <strong>electrode compartment</strong>, though both electrodes may sometimes share the same compartment.</li>
+            <li>When two compartments contain different electrolytes, they are joined by a <strong>salt bridge</strong>—a tube filled with a concentrated electrolyte solution (commonly potassium chloride in agar jelly)—that completes the electrical circuit while preventing bulk mixing.</li>
+            <li>A <strong>galvanic cell</strong> produces electricity as a result of the spontaneous chemical reaction occurring inside it, whereas an <strong>electrolytic cell</strong> uses an external source of current to drive a non-spontaneous reaction.</li>
+          </ul>
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mt-8">
+            <div class="p-5 rounded-2xl bg-emerald-50/70 dark:bg-emerald-950/40 border border-emerald-200 dark:border-emerald-900/60">
+              <div class="text-xs font-bold uppercase tracking-wider text-emerald-700 dark:text-emerald-400 mb-1">Galvanic Cell</div>
+              <p class="text-sm text-slate-700 dark:text-slate-300 leading-relaxed">Spontaneous chemical reaction ($\Delta_r G < 0$) generates electrical energy ($E > 0$) that can perform useful work in an external circuit.</p>
+            </div>
+            <div class="p-5 rounded-2xl bg-amber-50/70 dark:bg-amber-950/40 border border-amber-200 dark:border-amber-900/60">
+              <div class="text-xs font-bold uppercase tracking-wider text-amber-700 dark:text-amber-400 mb-1">Electrolytic Cell</div>
+              <p class="text-sm text-slate-700 dark:text-slate-300 leading-relaxed">External power supply drives a non-spontaneous chemical reaction ($\Delta_r G > 0$) by forcing electrons through the cell.</p>
+            </div>
+          </div>
+        `
+      },
+
+      // SLIDE 3: Half-Reactions, Redox Couples, and Varieties of Electrodes
+      {
+        badge: "Electrode Types",
+        title: "Half-Reactions, Redox Couples, and Varieties of Electrodes",
+        render: () => `
+          <div class="space-y-5">
+            <ul class="space-y-2.5 text-base text-slate-700 dark:text-slate-200 leading-relaxed list-disc pl-6">
+              <li>In any <strong>redox reaction</strong>, electrons are transferred from an electron donor (the <strong>reducing agent</strong>, which undergoes <strong>oxidation</strong>) to an electron acceptor (the <strong>oxidizing agent</strong>, which undergoes <strong>reduction</strong>).</li>
+              <li>Every overall redox reaction can be expressed as the difference of two conceptual reduction <strong>half-reactions</strong> for a <strong>redox couple</strong> ($\\text{Ox}/\\text{Red}$): $\\text{Ox} + \\nu \\text{e}^- \\longrightarrow \\text{Red}$.</li>
+              <li>Any <strong>inert metal</strong> (such as platinum) acts solely as an electrical conductor to supply or accept electrons and as a surface catalyst without undergoing net chemical consumption.</li>
+              <li>The composition of an electrode compartment is expressed by the <strong>reaction quotient ($Q$)</strong> of its reduction half-reaction, defined identically to an overall reaction quotient while ignoring the electrons.</li>
+            </ul>
+            <div class="overflow-x-auto rounded-2xl border border-slate-200 dark:border-slate-700">
+              <table class="w-full text-left border-collapse text-sm sm:text-[15px]">
+                <thead>
+                  <tr class="bg-slate-100 dark:bg-slate-800 text-slate-900 dark:text-white border-b border-slate-200 dark:border-slate-700">
+                    <th class="p-3 font-bold">Electrode Type</th>
+                    <th class="p-3 font-bold">Designation</th>
+                    <th class="p-3 font-bold">Redox Couple</th>
+                    <th class="p-3 font-bold">Reduction Half-Reaction</th>
+                  </tr>
+                </thead>
+                <tbody class="divide-y divide-slate-200 dark:divide-slate-800">
+                  <tr class="hover:bg-slate-50 dark:hover:bg-slate-800/40">
+                    <td class="p-3 font-semibold text-indigo-700 dark:text-indigo-400">Metal / Metal Ion</td>
+                    <td class="p-3 font-mono text-xs sm:text-sm">$\\text{M(s)} \\mid \\text{M}^+(\\text{aq})$</td>
+                    <td class="p-3">$\\text{M}^+/\\text{M}$</td>
+                    <td class="p-3">$\\text{M}^+(\\text{aq}) + \\text{e}^- \\longrightarrow \\text{M(s)}$</td>
+                  </tr>
+                  <tr class="hover:bg-slate-50 dark:hover:bg-slate-800/40">
+                    <td class="p-3 font-semibold text-indigo-700 dark:text-indigo-400">Gas (Cationic)</td>
+                    <td class="p-3 font-mono text-xs sm:text-sm">$\\text{Pt(s)} \\mid \\text{X}_2(\\text{g}) \\mid \\text{X}^+(\\text{aq})$</td>
+                    <td class="p-3">$\\text{X}^+/\\text{X}_2$</td>
+                    <td class="p-3">$\\text{X}^+(\\text{aq}) + \\text{e}^- \\longrightarrow \\frac{1}{2}\\text{X}_2(\\text{g})$</td>
+                  </tr>
+                  <tr class="hover:bg-slate-50 dark:hover:bg-slate-800/40">
+                    <td class="p-3 font-semibold text-indigo-700 dark:text-indigo-400">Gas (Anionic)</td>
+                    <td class="p-3 font-mono text-xs sm:text-sm">$\\text{Pt(s)} \\mid \\text{X}_2(\\text{g}) \\mid \\text{X}^-(\\text{aq})$</td>
+                    <td class="p-3">$\\text{X}_2/\\text{X}^-$</td>
+                    <td class="p-3">$\\frac{1}{2}\\text{X}_2(\\text{g}) + \\text{e}^- \\longrightarrow \\text{X}^-(\\text{aq})$</td>
+                  </tr>
+                  <tr class="hover:bg-slate-50 dark:hover:bg-slate-800/40">
+                    <td class="p-3 font-semibold text-indigo-700 dark:text-indigo-400">Metal / Insoluble Salt</td>
+                    <td class="p-3 font-mono text-xs sm:text-sm">$\\text{M(s)} \\mid \\text{MX(s)} \\mid \\text{X}^-(\\text{aq})$</td>
+                    <td class="p-3">$\\text{MX}/\\text{M},\\text{X}^-$</td>
+                    <td class="p-3">$\\text{MX(s)} + \\text{e}^- \\longrightarrow \\text{M(s)} + \\text{X}^-(\\text{aq})$</td>
+                  </tr>
+                  <tr class="hover:bg-slate-50 dark:hover:bg-slate-800/40">
+                    <td class="p-3 font-semibold text-indigo-700 dark:text-indigo-400">Redox</td>
+                    <td class="p-3 font-mono text-xs sm:text-sm">$\\text{Pt(s)} \\mid \\text{M}^+(\\text{aq}), \\text{M}^{2+}(\\text{aq})$</td>
+                    <td class="p-3">$\\text{M}^{2+}/\\text{M}^+$</td>
+                    <td class="p-3">$\\text{M}^{2+}(\\text{aq}) + \\text{e}^- \\longrightarrow \\text{M}^+(\\text{aq})$</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        `
+      },
+
+      // SLIDE 4: Anode, Cathode, and Electrode Potentials in a Galvanic Cell
+      {
+        badge: "Galvanic Cells",
+        title: "Anode, Cathode, and Electrode Potentials in a Galvanic Cell",
+        render: () => `
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
+            <ul class="lg:col-span-7 space-y-3.5 text-base sm:text-[16.5px] text-slate-700 dark:text-slate-200 leading-relaxed list-disc pl-6">
+              <li>In an electrochemical cell, oxidation and reduction are physically separated in space so that electrons released at one electrode travel through an external circuit to drive reduction at the second electrode.</li>
+              <li>The electrode at which oxidation occurs ($\\text{Red}_1 \\longrightarrow \\text{Ox}_1 + \\nu \\text{e}^-$) is defined as the <strong>anode</strong>, while the electrode at which reduction occurs ($\\text{Ox}_2 + \\nu \\text{e}^- \\longrightarrow \\text{Red}_2$) is defined as the <strong>cathode</strong>.</li>
+              <li>In a <strong>galvanic cell</strong>, the species undergoing reduction ($\\text{Ox}_2$) withdraws electrons directly from the cathode (Figure 1), leaving a relative positive charge ($+$) that corresponds to a higher electrical potential and indicates where electrons enter the cell.</li>
+              <li>Simultaneously, oxidation at the anode deposits electrons onto the electrode surface, giving it a relative negative charge ($-$) that corresponds to a lower electrical potential and indicates where electrons leave the cell to perform useful electrical work.</li>
+            </ul>
+            <div class="lg:col-span-5 bg-slate-50 dark:bg-slate-800/60 p-4 rounded-2xl border border-slate-200 dark:border-slate-700 space-y-3">
+              <div class="flex items-center justify-between">
+                <span class="text-xs font-bold uppercase tracking-wider text-indigo-600 dark:text-indigo-400">Figure 1: Galvanic Cell Flow</span>
+                <button id="toggleFlowBtn" onclick="toggleElectronFlow()" class="px-3 py-1 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold transition">
+                  Pause Flow
+                </button>
+              </div>
+              <svg viewBox="0 0 360 250" class="w-full h-auto rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700">
+                <!-- Beaker -->
+                <rect x="65" y="95" width="230" height="135" rx="8" fill="#dbeafe" fill-opacity="0.4" stroke="#64748b" stroke-width="2" />
+                <line x1="65" y1="110" x2="295" y2="110" stroke="#3b82f6" stroke-width="1.5" stroke-dasharray="4,3" />
+                <!-- Anode Electrode -->
+                <rect x="115" y="75" width="22" height="125" rx="4" fill="#64748b" />
+                <text x="86" y="70" fill="#dc2626" font-size="11.5" font-weight="bold">Anode (−)</text>
+                <text x="90" y="218" fill="#dc2626" font-size="11" font-weight="bold">Oxidation</text>
+                <!-- Cathode Electrode -->
+                <rect x="223" y="75" width="22" height="125" rx="4" fill="#d97706" />
+                <text x="202" y="70" fill="#059669" font-size="11.5" font-weight="bold">Cathode (+)</text>
+                <text x="204" y="218" fill="#059669" font-size="11" font-weight="bold">Reduction</text>
+                <!-- External Circuit Wire -->
+                <path id="fig1Wire" d="M 126 75 L 126 32 L 234 32 L 234 75" fill="none" stroke="#4f46e5" stroke-width="3.5" class="electron-flow-active" />
+                <!-- Electron Direction Arrow -->
+                <polygon points="184,32 174,26 174,38" fill="#4f46e5" />
+                <text x="150" y="22" fill="#4f46e5" font-size="11.5" font-weight="bold">Electrons (e⁻)</text>
+                <!-- Internal Charge Labels -->
+                <text x="82" y="150" fill="#475569" font-size="10" font-weight="bold">e⁻ →</text>
+                <text x="250" y="150" fill="#475569" font-size="10" font-weight="bold">→ e⁻</text>
+              </svg>
+            </div>
+          </div>
+        `
+      },
+
+      // SLIDE 5: Varieties of Electrochemical Cells
+      {
+        badge: "Cell Varieties",
+        title: "Varieties of Electrochemical Cells",
+        render: () => `
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
+            <ul class="lg:col-span-7 space-y-3.5 text-base sm:text-[16.5px] text-slate-700 dark:text-slate-200 leading-relaxed list-disc pl-6">
+              <li>The simplest electrochemical cell configuration uses a single common electrolyte shared by both electrodes (as seen in Figure 1).</li>
+              <li>When two different redox couples require separate solutions—such as the <strong>Daniell cell</strong>, which pairs a $\\text{Zn}^{2+}/\\text{Zn}$ anode compartment with a $\\text{Cu}^{2+}/\\text{Cu}$ cathode compartment—the electrodes are immersed in distinct electrolytes separated by a porous pot (Figure 2).</li>
+              <li>In an <strong>electrolyte concentration cell</strong>, both electrode compartments contain identical electrodes and redox couples, differing solely in the concentrations of their electrolyte solutions.</li>
+              <li>In an <strong>electrode concentration cell</strong>, the electrodes themselves have different concentrations, either because they are gas electrodes operating at different pressures or because they are metal amalgams (solutions in mercury) of differing compositions.</li>
+            </ul>
+            <div class="lg:col-span-5 bg-slate-50 dark:bg-slate-800/60 p-4 rounded-2xl border border-slate-200 dark:border-slate-700">
+              <div class="text-xs font-bold uppercase tracking-wider text-amber-600 dark:text-amber-400 mb-2">Figure 2: The Daniell Cell (Porous Pot)</div>
+              <svg viewBox="0 0 360 250" class="w-full h-auto rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700">
+                <!-- Outer Beaker (CuSO4) -->
+                <rect x="60" y="88" width="240" height="142" rx="8" fill="#bae6fd" fill-opacity="0.55" stroke="#0284c7" stroke-width="2" />
+                <text x="208" y="218" fill="#0369a1" font-size="10.5" font-weight="bold">CuSO₄(aq)</text>
+                <!-- Inner Porous Pot (ZnSO4) -->
+                <rect x="85" y="102" width="110" height="114" rx="6" fill="#fef3c7" fill-opacity="0.7" stroke="#b45309" stroke-width="2.5" stroke-dasharray="5,3" />
+                <text x="106" y="205" fill="#92400e" font-size="10.5" font-weight="bold">ZnSO₄(aq)</text>
+                <text x="104" y="117" fill="#92400e" font-size="9" font-weight="bold">Porous Pot</text>
+                <!-- Zn Rod (Anode) -->
+                <rect x="130" y="68" width="18" height="122" rx="3" fill="#64748b" />
+                <text x="105" y="62" fill="#dc2626" font-size="11" font-weight="bold">Zn (−)</text>
+                <!-- Cu Rod (Cathode) -->
+                <rect x="242" y="68" width="18" height="122" rx="3" fill="#d97706" />
+                <text x="228" y="62" fill="#059669" font-size="11" font-weight="bold">Cu (+)</text>
+                <!-- Electron Flow Wire -->
+                <path d="M 139 68 L 139 28 L 251 28 L 251 68" fill="none" stroke="#4f46e5" stroke-width="3" class="electron-flow-active" />
+                <polygon points="200,28 190,22 190,34" fill="#4f46e5" />
+                <text x="165" y="20" fill="#4f46e5" font-size="11" font-weight="bold">e⁻ flow</text>
+              </svg>
+            </div>
+          </div>
+        `
+      },
+
+      // SLIDE 6: Liquid Junction Potentials (E_lj)
+      {
+        badge: "Cell Varieties",
+        title: "Liquid Junction Potentials (Elj)",
+        render: () => `
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
+            <ul class="lg:col-span-7 space-y-3.5 text-base sm:text-[16px] text-slate-700 dark:text-slate-200 leading-relaxed list-disc pl-6">
+              <li>Whenever two different electrolyte solutions make direct physical contact across an interface, an additional potential difference arises called the <strong>liquid junction potential ($E_{\\text{lj}}$)</strong>.</li>
+              <li>For example, at a boundary between concentrated and dilute $\\text{HCl}$, highly mobile $\\text{H}^+$ ions diffuse rapidly into the dilute region ahead of the bulkier, slower-moving $\\text{Cl}^-$ ions, creating a steady-state charge separation and potential difference.</li>
+              <li>Electrolyte concentration cells always possess a liquid junction potential, whereas electrode concentration cells do not because they share a single uniform electrolyte.</li>
+              <li>Connecting the two compartments with a <strong>salt bridge</strong> (an inverted U-tube filled with concentrated $\\text{KCl}$ in agar jelly, Figure 3) reduces the net junction potential to roughly $1\\text{–}2\\text{ mV}$, because the two opposing junction potentials at either end nearly cancel each other out.</li>
+            </ul>
+            <div class="lg:col-span-5 bg-slate-50 dark:bg-slate-800/60 p-4 rounded-2xl border border-slate-200 dark:border-slate-700">
+              <div class="text-xs font-bold uppercase tracking-wider text-teal-600 dark:text-teal-400 mb-2">Figure 3: Salt Bridge (Inverted U-Tube)</div>
+              <svg viewBox="0 0 360 245" class="w-full h-auto rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700">
+                <!-- Left Beaker -->
+                <rect x="28" y="95" width="120" height="125" rx="8" fill="#fef3c7" fill-opacity="0.5" stroke="#64748b" stroke-width="2" />
+                <text x="48" y="210" fill="#92400e" font-size="10.5" font-weight="bold">ZnSO₄(aq)</text>
+                <rect x="46" y="75" width="16" height="115" rx="3" fill="#64748b" />
+                <text x="42" y="68" fill="#334155" font-size="11" font-weight="bold">Zn</text>
+
+                <!-- Right Beaker -->
+                <rect x="212" y="95" width="120" height="125" rx="8" fill="#bae6fd" fill-opacity="0.5" stroke="#64748b" stroke-width="2" />
+                <text x="234" y="210" fill="#0369a1" font-size="10.5" font-weight="bold">CuSO₄(aq)</text>
+                <rect x="298" y="75" width="16" height="115" rx="3" fill="#d97706" />
+                <text x="296" y="68" fill="#334155" font-size="11" font-weight="bold">Cu</text>
+
+                <!-- Salt Bridge U-Tube -->
+                <path d="M 118 165 L 118 55 Q 118 40 133 40 L 227 40 Q 242 40 242 55 L 242 165" fill="none" stroke="#94a3b8" stroke-width="18" stroke-linecap="round" />
+                <path d="M 118 165 L 118 55 Q 118 40 133 40 L 227 40 Q 242 40 242 55 L 242 165" fill="none" stroke="#e2e8f0" stroke-width="12" stroke-linecap="round" />
+                <text x="137" y="26" fill="#0f766e" font-size="11" font-weight="bold">Salt Bridge (KCl)</text>
+                <text x="142" y="44" fill="#334155" font-size="8.5" font-weight="bold">agar jelly</text>
+              </svg>
+            </div>
+          </div>
+        `
+      },
+
+      // SLIDE 7: Electrochemical Cell Notation
+      {
+        badge: "Cell Notation",
+        title: "Electrochemical Cell Notation",
+        render: () => `
+          <div class="space-y-6">
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+              <div class="p-4 rounded-2xl bg-indigo-50/70 dark:bg-indigo-950/40 border border-indigo-200 dark:border-indigo-900/60 text-center">
+                <div class="text-2xl font-mono font-extrabold text-indigo-600 dark:text-indigo-400 mb-1">|</div>
+                <div class="font-bold text-sm text-slate-900 dark:text-white">Phase Boundary</div>
+                <p class="text-xs text-slate-600 dark:text-slate-400 mt-1">Separates two distinct phases (e.g., solid metal and aqueous solution).</p>
+              </div>
+              <div class="p-4 rounded-2xl bg-amber-50/70 dark:bg-amber-950/40 border border-amber-200 dark:border-amber-900/60 text-center">
+                <div class="text-2xl font-mono font-extrabold text-amber-600 dark:text-amber-400 mb-1">⋮</div>
+                <div class="font-bold text-sm text-slate-900 dark:text-white">Direct Liquid Junction</div>
+                <p class="text-xs text-slate-600 dark:text-slate-400 mt-1">Denotes direct contact between two different electrolyte solutions ($E_{\\text{lj}} \\neq 0$).</p>
+              </div>
+              <div class="p-4 rounded-2xl bg-emerald-50/70 dark:bg-emerald-950/40 border border-emerald-200 dark:border-emerald-900/60 text-center">
+                <div class="text-2xl font-mono font-extrabold text-emerald-600 dark:text-emerald-400 mb-1">‖</div>
+                <div class="font-bold text-sm text-slate-900 dark:text-white">Salt Bridge (Eliminated Junction)</div>
+                <p class="text-xs text-slate-600 dark:text-slate-400 mt-1">Indicates an interface where the liquid junction potential is assumed eliminated.</p>
+              </div>
+            </div>
+
+            <div class="space-y-3">
+              <div class="p-4 rounded-2xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                <span class="text-xs font-bold uppercase tracking-wider text-indigo-600 dark:text-indigo-400">Single-Electrolyte Cell</span>
+                <span class="font-mono text-sm sm:text-base font-semibold text-slate-900 dark:text-white">$\\text{Pt(s)} \\mid \\text{H}_2(\\text{g}) \\mid \\text{HCl(aq)} \\mid \\text{AgCl(s)} \\mid \\text{Ag(s)}$</span>
+              </div>
+              <div class="p-4 rounded-2xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                <span class="text-xs font-bold uppercase tracking-wider text-amber-600 dark:text-amber-400">Daniell Cell (Direct Junction)</span>
+                <span class="font-mono text-sm sm:text-base font-semibold text-slate-900 dark:text-white">$\\text{Zn(s)} \\mid \\text{ZnSO}_4(\\text{aq}) \\vdots \\text{CuSO}_4(\\text{aq}) \\mid \\text{Cu(s)}$</span>
+              </div>
+              <div class="p-4 rounded-2xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                <span class="text-xs font-bold uppercase tracking-wider text-emerald-600 dark:text-emerald-400">Daniell Cell (Salt Bridge)</span>
+                <span class="font-mono text-sm sm:text-base font-semibold text-slate-900 dark:text-white">$\\text{Zn(s)} \\mid \\text{ZnSO}_4(\\text{aq}) \\parallel \\text{CuSO}_4(\\text{aq}) \\mid \\text{Cu(s)}$</span>
+              </div>
+              <div class="p-4 rounded-2xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                <span class="text-xs font-bold uppercase tracking-wider text-purple-600 dark:text-purple-400">Electrolyte Concentration Cell</span>
+                <span class="font-mono text-sm sm:text-base font-semibold text-slate-900 dark:text-white">$\\text{Pt(s)} \\mid \\text{H}_2(\\text{g}) \\mid \\text{HCl(aq}, b_1) \\parallel \\text{HCl(aq}, b_2) \\mid \\text{H}_2(\\text{g}) \\mid \\text{Pt(s)}$</span>
+              </div>
+            </div>
+          </div>
+        `
+      },
+
+      // SLIDE 8: Formulating Cell Reactions & Electromotive Force (emf)
+      {
+        badge: "Electromotive Force",
+        title: "Formulating Cell Reactions & Electromotive Force (emf)",
+        render: () => `
+          <div class="space-y-5">
+            <ul class="space-y-3 text-base sm:text-[16.5px] text-slate-700 dark:text-slate-200 leading-relaxed list-disc pl-6">
+              <li>By convention, the <strong>cell reaction</strong> is written assuming that the right-hand electrode acts as the cathode (reduction) and the left-hand electrode acts as the anode (oxidation).</li>
+              <li>To derive the overall cell reaction from a cell diagram, write both half-reactions as reductions and subtract the left-hand half-reaction from the right-hand half-reaction.</li>
+              <li>The potential difference between the two electrodes is the <strong>cell potential</strong>, measured in volts ($1\\text{ V} = 1\\text{ J C}^{-1}$), which dictates the maximum electrical work a transfer of electrons can perform.</li>
+              <li>To connect electrical work to thermodynamics at a fixed composition, the cell must operate reversibly with zero current flow by balancing it against an exactly opposing potential source; the resulting limiting voltage is the <strong>electromotive force (emf), $E$</strong>.</li>
+            </ul>
+
+            <div class="p-5 rounded-2xl bg-indigo-50/70 dark:bg-indigo-950/40 border border-indigo-200 dark:border-indigo-900/60 space-y-2.5 text-sm sm:text-base">
+              <div class="text-xs font-bold uppercase tracking-wider text-indigo-600 dark:text-indigo-400">Example: Daniell Cell Reaction</div>
+              <div class="font-mono text-slate-800 dark:text-slate-100"><strong>Cell Diagram:</strong> $\\text{Zn(s)} \\mid \\text{ZnSO}_4(\\text{aq}) \\parallel \\text{CuSO}_4(\\text{aq}) \\mid \\text{Cu(s)}$</div>
+              <div><strong>Right-hand (Reduction):</strong> $\\text{Cu}^{2+}(\\text{aq}) + 2\\text{e}^- \\longrightarrow \\text{Cu(s)}$</div>
+              <div><strong>Left-hand (Reduction):</strong> $\\text{Zn}^{2+}(\\text{aq}) + 2\\text{e}^- \\longrightarrow \\text{Zn(s)}$</div>
+              <div class="pt-2 border-t border-indigo-200 dark:border-indigo-800 font-bold text-indigo-700 dark:text-indigo-300">
+                Overall (Right − Left): $\\text{Cu}^{2+}(\\text{aq}) + \\text{Zn(s)} \\longrightarrow \\text{Cu(s)} + \\text{Zn}^{2+}(\\text{aq})$
+              </div>
+            </div>
+          </div>
+        `
+      },
+
+      // SLIDE 9: Connecting Cell emf to Reaction Gibbs Energy
+      {
+        badge: "Thermodynamics of emf",
+        title: "Connecting Cell emf to Reaction Gibbs Energy (ΔrG)",
+        render: () => `
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
+            <ul class="lg:col-span-6 space-y-3.5 text-base sm:text-[16px] text-slate-700 dark:text-slate-200 leading-relaxed list-disc pl-6">
+              <li>Because maximum non-expansion (electrical) work at constant temperature and pressure equals the reaction Gibbs energy ($w_{e,\\text{max}} = \\Delta_r G$), the cell emf is linked to $\\Delta_r G$ via Faraday's constant ($F = 96,485\\text{ C mol}^{-1}$):
+                $$-\\nu F E = \\Delta_r G$$
+              </li>
+              <li>A negative reaction Gibbs energy ($\\Delta_r G < 0$, spontaneous forward reaction) yields a positive cell emf ($E > 0$), whereas a non-spontaneous reaction ($\\Delta_r G > 0$) yields $E < 0$.</li>
+              <li>Geometrically, cell emf is proportional to the negative slope of Gibbs energy plotted against the extent of reaction ($\\xi$): far from equilibrium the slope is steep (large $E$), while at equilibrium $\\Delta_r G = 0$ and $E = 0$ (Figure 4).</li>
+            </ul>
+            <div class="lg:col-span-6 bg-slate-50 dark:bg-slate-800/60 p-4 rounded-2xl border border-slate-200 dark:border-slate-700 space-y-3">
+              <div class="flex items-center justify-between">
+                <span class="text-xs font-bold uppercase tracking-wider text-indigo-600 dark:text-indigo-400">Figure 4: G vs. Extent of Reaction (ξ)</span>
+                <span id="fig4Badge" class="text-xs font-bold px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800 dark:bg-emerald-950 dark:text-emerald-300">Forward Spontaneous</span>
+              </div>
+              <svg viewBox="0 0 360 220" class="w-full h-auto rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700">
+                <!-- Parabola: G = a*(x-180)^2 + 170 -->
+                <path d="M 45 38 Q 180 310 315 38" fill="none" stroke="#7c3aed" stroke-width="2.5" />
+                <!-- Dynamic Tangent Line -->
+                <line id="fig4Tangent" x1="70" y1="80" x2="150" y2="160" stroke="#ef4444" stroke-width="2.2" />
+                <circle id="fig4Dot" cx="110" cy="120" r="5.5" fill="#ef4444" />
+                <!-- Equilibrium Marker -->
+                <circle cx="180" cy="174" r="3.5" fill="#64748b" />
+                <text x="148" y="191" fill="#64748b" font-size="9.5" font-weight="bold">Equilibrium (E = 0)</text>
+                <!-- Axes -->
+                <line x1="40" y1="20" x2="40" y2="198" stroke="currentColor" class="text-slate-400" stroke-width="1.5" />
+                <line x1="40" y1="198" x2="335" y2="198" stroke="currentColor" class="text-slate-400" stroke-width="1.5" />
+                <text x="132" y="213" fill="currentColor" class="text-slate-500" font-size="10.5" font-weight="bold">Extent of reaction, ξ</text>
+                <text x="16" y="135" fill="currentColor" class="text-slate-500" font-size="10.5" font-weight="bold" transform="rotate(-90 16 135)">Gibbs energy, G</text>
+              </svg>
+              <div class="flex items-center gap-3">
+                <label for="xiSlider" class="text-xs font-semibold text-slate-600 dark:text-slate-300 whitespace-nowrap">Move ξ:</label>
+                <input id="xiSlider" type="range" min="15" max="85" value="28" class="w-full" oninput="updateFig4(this.value)" />
+              </div>
+              <div id="fig4Status" class="text-xs font-mono text-center text-slate-700 dark:text-slate-300">
+                Slope (ΔrG) &lt; 0  |  E &gt; 0  |  Spontaneous Left → Right
+              </div>
+            </div>
+          </div>
+        `
+      },
+
+      // SLIDE 10: The Nernst Equation and Composition Dependence
+      {
+        badge: "Nernst Equation",
+        title: "The Nernst Equation and Composition Dependence",
+        render: () => `
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
+            <ul class="lg:col-span-6 space-y-3 text-base sm:text-[15.5px] text-slate-700 dark:text-slate-200 leading-relaxed list-disc pl-6">
+              <li>Substituting $\\Delta_r G = \\Delta_r G^\\ominus + RT \\ln Q$ into $-\\nu F E = \\Delta_r G$ and dividing by $-\\nu F$ defines the standard emf ($E^\\ominus = -\\frac{\\Delta_r G^\\ominus}{\\nu F}$) and yields the <strong>Nernst equation</strong>:
+                $$E = E^\\ominus - \\frac{RT}{\\nu F} \\ln Q$$
+              </li>
+              <li>Cell potential varies linearly with $\\log Q$ with a slope inversely proportional to the number of electrons transferred ($\\nu$), as illustrated in Figure 5.</li>
+              <li>At $298\\text{ K}$, the thermal voltage factor is $\\frac{RT}{F} = 25.69\\text{ mV}$, allowing direct experimental determination of solution $\\text{pH}$ and ion concentrations.</li>
+            </ul>
+            <div class="lg:col-span-6 bg-slate-50 dark:bg-slate-800/60 p-4 rounded-2xl border border-slate-200 dark:border-slate-700 space-y-3">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <span class="text-xs font-bold uppercase tracking-wider text-indigo-600 dark:text-indigo-400">Figure 5: Nernst Plot (298 K)</span>
+                <div class="flex gap-1">
+                  <button onclick="setNu(1)" id="nuBtn1" class="px-2 py-0.5 text-xs font-bold rounded bg-slate-200 dark:bg-slate-700 text-slate-700 dark:text-slate-200">ν = 1</button>
+                  <button onclick="setNu(2)" id="nuBtn2" class="px-2 py-0.5 text-xs font-bold rounded bg-indigo-600 text-white">ν = 2</button>
+                  <button onclick="setNu(3)" id="nuBtn3" class="px-2 py-0.5 text-xs font-bold rounded bg-slate-200 dark:bg-slate-700 text-slate-700 dark:text-slate-200">ν = 3</button>
+                </div>
+              </div>
+              <svg viewBox="0 0 360 215" class="w-full h-auto rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700">
+                <!-- Gridlines -->
+                <line x1="48" y1="108" x2="320" y2="108" stroke="#94a3b8" stroke-width="1" stroke-dasharray="3,3" />
+                <line x1="184" y1="20" x2="184" y2="195" stroke="#94a3b8" stroke-width="1" stroke-dasharray="3,3" />
+                <!-- Lines for nu=1, 2, 3 -->
+                <line id="lineNu1" x1="64" y1="28" x2="304" y2="188" stroke="#7c3aed" stroke-width="1.8" opacity="0.35" />
+                <line id="lineNu2" x1="64" y1="68" x2="304" y2="148" stroke="#4f46e5" stroke-width="2.8" opacity="1" />
+                <line id="lineNu3" x1="64" y1="81" x2="304" y2="135" stroke="#0d9488" stroke-width="1.8" opacity="0.35" />
+                <!-- Active Point -->
+                <circle id="fig5Dot" cx="224" cy="121" r="5" fill="#dc2626" />
+                <text x="292" y="182" fill="#7c3aed" font-size="9.5" font-weight="bold">ν=1</text>
+                <text x="292" y="143" fill="#4f46e5" font-size="9.5" font-weight="bold">ν=2</text>
+                <text x="292" y="128" fill="#0d9488" font-size="9.5" font-weight="bold">ν=3</text>
+                <!-- Axes -->
+                <line x1="48" y1="20" x2="48" y2="195" stroke="currentColor" class="text-slate-400" stroke-width="1.5" />
+                <line x1="48" y1="195" x2="320" y2="195" stroke="currentColor" class="text-slate-400" stroke-width="1.5" />
+                <text x="58" y="208" fill="currentColor" class="text-slate-500" font-size="9.5">−3</text>
+                <text x="181" y="208" fill="currentColor" class="text-slate-500" font-size="9.5">0</text>
+                <text x="300" y="208" fill="currentColor" class="text-slate-500" font-size="9.5">+3</text>
+                <text x="160" y="213" fill="currentColor" class="text-slate-500" font-size="9.5" font-weight="bold">log Q</text>
+                <text x="14" y="150" fill="currentColor" class="text-slate-500" font-size="9.5" font-weight="bold" transform="rotate(-90 14 150)">(E − E⊖) / (RT/F)</text>
+              </svg>
+              <div class="flex items-center gap-3">
+                <label for="logQSlider" class="text-xs font-semibold text-slate-600 dark:text-slate-300 whitespace-nowrap">log Q:</label>
+                <input id="logQSlider" type="range" min="-30" max="30" value="10" class="w-full" oninput="updateFig5()" />
+              </div>
+              <div id="fig5Readout" class="text-xs font-mono text-center text-indigo-700 dark:text-indigo-300 font-semibold">
+                ν = 2  |  log Q = +1.0  |  E − E⊖ = −29.6 mV
+              </div>
+            </div>
+          </div>
+        `
+      },
+
+      // SLIDE 11: Experimental Measurement of E° and Cells at Equilibrium
+      {
+        badge: "Equilibrium & Standard States",
+        title: "Experimental Measurement of E⊖ and Cells at Equilibrium",
+        render: () => `
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
+            <ul class="lg:col-span-7 space-y-3.5 text-base sm:text-[16px] text-slate-700 dark:text-slate-200 leading-relaxed list-disc pl-6">
+              <li>When all reactants and products are in their standard states ($Q = 1$, $\\ln Q = 0$), the measured potential equals the <strong>standard emf ($E = E^\\ominus$)</strong>.</li>
+              <li>Experimentally, $E^\\ominus$ is obtained by plotting cell measurements corrected for concentration against the square root of molality ($b^{1/2}$) and extrapolating to zero ionic strength ($b^{1/2} = 0$) to eliminate non-ideal ion interactions (Figure 6).</li>
+              <li>When a cell reaction reaches chemical equilibrium ($Q = K$), it can no longer perform electrical work ($E = 0$), reducing the Nernst equation to a direct bridge between standard cell potentials and equilibrium constants:
+                $$\\ln K = \\frac{\\nu F E^\\ominus}{RT}$$
+              </li>
+            </ul>
+            <div class="lg:col-span-5 bg-slate-50 dark:bg-slate-800/60 p-4 rounded-2xl border border-slate-200 dark:border-slate-700">
+              <div class="text-xs font-bold uppercase tracking-wider text-purple-600 dark:text-purple-400 mb-2">Figure 6: Extrapolation to Obtain E⊖</div>
+              <svg viewBox="0 0 360 230" class="w-full h-auto rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700">
+                <!-- Extrapolation line & data points -->
+                <line x1="58" y1="185" x2="145" y2="128" stroke="#7c3aed" stroke-width="2" stroke-dasharray="4,3" />
+                <line x1="145" y1="128" x2="310" y2="28" stroke="#7c3aed" stroke-width="2.3" />
+                <circle cx="145" cy="128" r="4.5" fill="#ffffff" stroke="#7c3aed" stroke-width="2" />
+                <circle cx="188" cy="102" r="4.5" fill="#ffffff" stroke="#7c3aed" stroke-width="2" />
+                <circle cx="228" cy="78" r="4.5" fill="#ffffff" stroke="#7c3aed" stroke-width="2" />
+                <circle cx="310" cy="28" r="4.5" fill="#ffffff" stroke="#7c3aed" stroke-width="2" />
+                <!-- Intercept marker -->
+                <circle cx="58" cy="185" r="5" fill="#dc2626" />
+                <text x="68" y="182" fill="#dc2626" font-size="10.5" font-weight="bold">E⊖ = 0.223 V</text>
+                <!-- Axes -->
+                <line x1="58" y1="18" x2="58" y2="195" stroke="currentColor" class="text-slate-400" stroke-width="1.5" />
+                <line x1="58" y1="195" x2="325" y2="195" stroke="currentColor" class="text-slate-400" stroke-width="1.5" />
+                <text x="54" y="208" fill="currentColor" class="text-slate-500" font-size="9.5">0</text>
+                <text x="178" y="208" fill="currentColor" class="text-slate-500" font-size="9.5">2.5</text>
+                <text x="303" y="208" fill="currentColor" class="text-slate-500" font-size="9.5">5.0</text>
+                <text x="135" y="222" fill="currentColor" class="text-slate-500" font-size="10" font-weight="bold">(b / 10⁻³ b⊖)¹ᐟ²</text>
+                <text x="16" y="155" fill="currentColor" class="text-slate-500" font-size="9.5" font-weight="bold" transform="rotate(-90 16 155)">E/V + 0.05139 ln b</text>
+              </svg>
+            </div>
+          </div>
+        `
+      },
+
+      // SLIDE 12: Practice Exercise 1
+      {
+        badge: "Practice Exercises",
+        title: "Practice Exercise 1: Cell Notation & Standard Gibbs Energy",
+        render: () => `
+          <div class="space-y-6">
+            <div class="p-5 sm:p-6 rounded-2xl bg-indigo-50/70 dark:bg-indigo-950/40 border border-indigo-200 dark:border-indigo-900/60 space-y-3">
+              <div class="text-xs font-bold uppercase tracking-wider text-indigo-600 dark:text-indigo-400">Problem Statement</div>
+              <p class="text-base sm:text-lg text-slate-800 dark:text-slate-100 leading-relaxed">
+                Consider the Daniell cell represented by $\\text{Zn(s)} \\mid \\text{ZnSO}_4(\\text{aq}) \\parallel \\text{CuSO}_4(\\text{aq}) \\mid \\text{Cu(s)}$. Write the overall cell reaction and calculate the standard reaction Gibbs energy ($\\Delta_r G^\\ominus$) in $\\text{kJ mol}^{-1}$, given $E^\\ominus = +1.10\\text{ V}$, $\\nu = 2$, and $F = 96,485\\text{ C mol}^{-1}$.
+              </p>
+            </div>
+
+            <div class="flex flex-wrap items-center gap-3">
+              <div class="flex items-center gap-2 bg-slate-100 dark:bg-slate-800 px-3 py-1.5 rounded-xl border border-slate-200 dark:border-slate-700">
+                <label for="ex1Input" class="text-xs font-semibold text-slate-600 dark:text-slate-300">Your Answer $\\Delta_r G^\\ominus$ (kJ mol⁻¹):</label>
+                <input id="ex1Input" type="number" step="0.1" placeholder="e.g. -212.3" class="w-28 px-2.5 py-1 rounded-lg text-sm font-mono bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-600 focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+                <button onclick="checkEx1()" class="px-3 py-1 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold transition">Check Answer</button>
+              </div>
+              <button onclick="toggleSol('sol1', this)" class="px-5 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-900 dark:bg-indigo-600 dark:hover:bg-indigo-700 text-white font-semibold text-sm transition">
+                Show Step-by-Step Solution
+              </button>
+              <span id="ex1Fb" class="text-xs font-semibold"></span>
+            </div>
+
+            <div id="sol1" class="hidden p-5 sm:p-6 rounded-2xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700 space-y-3 text-base text-slate-700 dark:text-slate-200">
+              <div class="text-xs font-bold uppercase tracking-wider text-emerald-600 dark:text-emerald-400">Worked Solution</div>
+              <ul class="space-y-2 list-disc pl-6">
+                <li><strong>Cell reaction (Right − Left):</strong> $\\text{Cu}^{2+}(\\text{aq}) + \\text{Zn(s)} \\longrightarrow \\text{Cu(s)} + \\text{Zn}^{2+}(\\text{aq})$.</li>
+                <li>Substitute $\\nu = 2$, $F = 96,485\\text{ C mol}^{-1}$, and $E^\\ominus = +1.10\\text{ V}$ into $\\Delta_r G^\\ominus = -\\nu F E^\\ominus$:
+                  $$\\Delta_r G^\\ominus = -(2)(96,485\\text{ C mol}^{-1})(1.10\\text{ J C}^{-1}) = -212,267\\text{ J mol}^{-1} \\approx \\mathbf{-212.3\\text{ kJ mol}^{-1}}$$
+                </li>
+              </ul>
+            </div>
+          </div>
+        `
+      },
+
+      // SLIDE 13: Practice Exercises 2 & 3
+      {
+        badge: "Practice Exercises",
+        title: "Practice Exercise 2 & 3: Nernst Equation & Equilibrium Constant",
+        render: () => `
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+            <!-- Exercise 2 -->
+            <div class="p-5 rounded-2xl bg-emerald-50/60 dark:bg-emerald-950/30 border border-emerald-200 dark:border-emerald-900/60 space-y-4">
+              <div class="text-xs font-bold uppercase tracking-wider text-emerald-700 dark:text-emerald-400">Exercise 2 • Nernst Equation</div>
+              <p class="text-sm sm:text-base text-slate-800 dark:text-slate-100 leading-relaxed">
+                Calculate the cell emf ($E$) at $298\\text{ K}$ for a cell with $E^\\ominus = 1.10\\text{ V}$, $\\nu = 2$, and reaction quotient $Q = 100$ (using $RT/F = 0.02569\\text{ V}$).
+              </p>
+              <div class="flex flex-wrap items-center gap-2">
+                <input id="ex2Input" type="number" step="0.01" placeholder="E (V)" class="w-24 px-2.5 py-1.5 rounded-lg text-sm font-mono bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-600" />
+                <button onclick="checkEx2()" class="px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold">Check</button>
+                <button onclick="toggleSol('sol2', this)" class="px-3 py-1.5 rounded-lg bg-slate-800 dark:bg-slate-700 text-white text-xs font-semibold">Show Solution</button>
+              </div>
+              <div id="ex2Fb" class="text-xs font-semibold"></div>
+              <div id="sol2" class="hidden p-3 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-xs sm:text-sm space-y-1">
+                $$E = E^\\ominus - \\frac{RT}{\\nu F}\\ln Q = 1.10 - \\frac{0.02569}{2}\\ln(100)$$
+                $$E = 1.10 - (0.012845)(4.605) = \\mathbf{1.04\\text{ V}}$$
+              </div>
+            </div>
+
+            <!-- Exercise 3 -->
+            <div class="p-5 rounded-2xl bg-amber-50/60 dark:bg-amber-950/30 border border-amber-200 dark:border-amber-900/60 space-y-4">
+              <div class="text-xs font-bold uppercase tracking-wider text-amber-700 dark:text-amber-400">Exercise 3 • Equilibrium Constant</div>
+              <p class="text-sm sm:text-base text-slate-800 dark:text-slate-100 leading-relaxed">
+                Calculate $\\ln K$ for a redox reaction with $E^\\ominus = 0.34\\text{ V}$ and $\\nu = 2$ at $298\\text{ K}$ (using $RT/F = 0.02569\\text{ V}$).
+              </p>
+              <div class="flex flex-wrap items-center gap-2">
+                <input id="ex3Input" type="number" step="0.1" placeholder="ln K" class="w-24 px-2.5 py-1.5 rounded-lg text-sm font-mono bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-600" />
+                <button onclick="checkEx3()" class="px-3 py-1.5 rounded-lg bg-amber-600 hover:bg-amber-700 text-white text-xs font-semibold">Check</button>
+                <button onclick="toggleSol('sol3', this)" class="px-3 py-1.5 rounded-lg bg-slate-800 dark:bg-slate-700 text-white text-xs font-semibold">Show Solution</button>
+              </div>
+              <div id="ex3Fb" class="text-xs font-semibold"></div>
+              <div id="sol3" class="hidden p-3 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-xs sm:text-sm space-y-1">
+                $$\\ln K = \\frac{\\nu F E^\\ominus}{RT} = \\frac{2 \\times 0.34\\text{ V}}{0.02569\\text{ V}} = \\mathbf{26.5}$$
+              </div>
+            </div>
+          </div>
+        `
+      }
+    ];
+
+    let currentSlideIndex = 0;
+    let flowActive = true;
+    let activeNu = 2;
+
+    const slideCard = document.getElementById('slideCard');
+    const slideBadge = document.getElementById('slideBadge');
+    const slideTitle = document.getElementById('slideTitle');
+    const slideBody = document.getElementById('slideBody');
+    const slideCounter = document.getElementById('slideCounter');
+    const progressBar = document.getElementById('progressBar');
+    const prevBtn = document.getElementById('prevBtn');
+    const nextBtn = document.getElementById('nextBtn');
+    const tocList = document.getElementById('tocList');
+    const tocSidebar = document.getElementById('tocSidebar');
+    const sidebarBackdrop = document.getElementById('sidebarBackdrop');
+
+    function renderMath(el) {
+      if (window.renderMathInElement) {
+        renderMathInElement(el, {
+          delimiters: [
+            { left: '$$', right: '$$', display: true },
+            { left: '$', right: '$', display: false }
+          ],
+          throwOnError: false
+        });
+      }
+    }
+
+    function buildTOC() {
+      tocList.innerHTML = slides.map((s, idx) => `
+        <button onclick="goToSlide(${idx}); closeSidebar();" class="w-full text-left p-2.5 rounded-xl text-sm transition flex items-start gap-2.5 ${idx === currentSlideIndex ? 'bg-indigo-50 dark:bg-indigo-950/70 text-indigo-700 dark:text-indigo-300 font-semibold border border-indigo-200 dark:border-indigo-800' : 'hover:bg-slate-100 dark:hover:bg-slate-800/70 text-slate-700 dark:text-slate-300'}">
+          <span class="font-mono text-xs px-1.5 py-0.5 rounded bg-slate-200/70 dark:bg-slate-800 text-slate-600 dark:text-slate-400 mt-0.5">${String(idx + 1).padStart(2, '0')}</span>
+          <span class="leading-snug">${s.title}</span>
+        </button>
+      `).join('');
+    }
+
+    function renderSlide(index) {
+      currentSlideIndex = Math.max(0, Math.min(slides.length - 1, index));
+      const slide = slides[currentSlideIndex];
+
+      slideBadge.textContent = slide.badge;
+      slideTitle.textContent = slide.title;
+      slideBody.innerHTML = slide.render();
+
+      slideBody.classList.remove('slide-fade-in');
+      void slideBody.offsetWidth;
+      slideBody.classList.add('slide-fade-in');
+
+      slideCounter.textContent = `Slide ${currentSlideIndex + 1} / ${slides.length}`;
+      progressBar.style.width = `${((currentSlideIndex + 1) / slides.length) * 100}%`;
+
+      prevBtn.disabled = currentSlideIndex === 0;
+      nextBtn.disabled = currentSlideIndex === slides.length - 1;
+
+      if (currentSlideIndex === 8) updateFig4(28);
+      if (currentSlideIndex === 9) { setNu(activeNu); updateFig5(); }
+
+      renderMath(slideCard);
+      buildTOC();
+    }
+
+    function goToSlide(idx) { renderSlide(idx); }
+
+    // Slide 4: Toggle Electron Flow Animation
+    window.toggleElectronFlow = function() {
+      const wire = document.getElementById('fig1Wire');
+      const btn = document.getElementById('toggleFlowBtn');
+      if (!wire) return;
+      flowActive = !flowActive;
+      wire.classList.toggle('electron-flow-active', flowActive);
+      btn.textContent = flowActive ? 'Pause Flow' : 'Resume Flow';
+    };
+
+    // Slide 9: Interactive G vs. xi Parabola
+    window.updateFig4 = function(val) {
+      const t = parseFloat(val) / 100; // 0.15 to 0.85
+      const dot = document.getElementById('fig4Dot');
+      const tangent = document.getElementById('fig4Tangent');
+      const badge = document.getElementById('fig4Badge');
+      const status = document.getElementById('fig4Status');
+      if (!dot) return;
+
+      const x = 45 + t * 270;
+      const dx = (x - 180) / 135; // -1 to +1
+      const y = 38 + (1 - dx * dx) * 136; // Parabola vertex at (180, 174)
+      const slope = (-2 * dx * 136) / 135;
+
+      dot.setAttribute('cx', x);
+      dot.setAttribute('cy', y);
+      tangent.setAttribute('x1', x - 42);
+      tangent.setAttribute('y1', y - slope * 42);
+      tangent.setAttribute('x2', x + 42);
+      tangent.setAttribute('y2', y + slope * 42);
+
+      if (Math.abs(dx) < 0.08) {
+        badge.textContent = 'At Equilibrium';
+        badge.className = 'text-xs font-bold px-2.5 py-0.5 rounded-full bg-slate-200 text-slate-800 dark:bg-slate-700 dark:text-slate-200';
+        status.textContent = 'Slope (ΔrG) = 0  |  E = 0  |  No Net Reaction';
+      } else if (dx < 0) {
+        badge.textContent = 'Forward Spontaneous';
+        badge.className = 'text-xs font-bold px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800 dark:bg-emerald-950 dark:text-emerald-300';
+        status.textContent = 'Slope (ΔrG) < 0  |  E > 0  |  Spontaneous Left → Right';
+      } else {
+        badge.textContent = 'Reverse Spontaneous';
+        badge.className = 'text-xs font-bold px-2.5 py-0.5 rounded-full bg-rose-100 text-rose-800 dark:bg-rose-950 dark:text-rose-300';
+        status.textContent = 'Slope (ΔrG) > 0  |  E < 0  |  Spontaneous Right → Left';
+      }
+    };
+
+    // Slide 10: Interactive Nernst Plot
+    window.setNu = function(n) {
+      activeNu = n;
+      [1, 2, 3].forEach(k => {
+        const btn = document.getElementById(`nuBtn${k}`);
+        const line = document.getElementById(`lineNu${k}`);
+        if (btn) btn.className = k === n ? 'px-2 py-0.5 text-xs font-bold rounded bg-indigo-600 text-white' : 'px-2 py-0.5 text-xs font-bold rounded bg-slate-200 dark:bg-slate-700 text-slate-700 dark:text-slate-200';
+        if (line) {
+          line.setAttribute('opacity', k === n ? '1' : '0.28');
+          line.setAttribute('stroke-width', k === n ? '3' : '1.6');
+        }
+      });
+      updateFig5();
+    };
+
+    window.updateFig5 = function() {
+      const slider = document.getElementById('logQSlider');
+      const dot = document.getElementById('fig5Dot');
+      const readout = document.getElementById('fig5Readout');
+      if (!slider || !dot) return;
+
+      const logQ = parseFloat(slider.value) / 10; // -3.0 to +3.0
+      const shiftFactor = -(2.303 / activeNu) * logQ; // (E - E°)/(RT/F)
+      const shiftMv = shiftFactor * 25.69;
+
+      const cx = 184 + (logQ / 3) * 120;
+      const cy = 108 - (shiftFactor / 6.91) * 80;
+      dot.setAttribute('cx', cx);
+      dot.setAttribute('cy', Math.max(24, Math.min(192, cy)));
+      readout.textContent = `ν = ${activeNu}  |  log Q = ${logQ >= 0 ? '+' : ''}${logQ.toFixed(1)}  |  E − E⊖ = ${shiftMv >= 0 ? '+' : ''}${shiftMv.toFixed(1)} mV`;
+    };
+
+    // Exercise Helpers
+    window.toggleSol = function(id, btn) {
+      const el = document.getElementById(id);
+      if (!el) return;
+      const hidden = el.classList.contains('hidden');
+      el.classList.toggle('hidden', !hidden);
+      btn.textContent = hidden ? 'Hide Solution' : 'Show Solution';
+      if (hidden) renderMath(el);
+    };
+
+    window.checkEx1 = function() {
+      const val = parseFloat(document.getElementById('ex1Input').value);
+      const fb = document.getElementById('ex1Fb');
+      if (isNaN(val)) { fb.textContent = 'Enter a number in kJ mol⁻¹.'; fb.className = 'text-xs font-semibold text-amber-600'; return; }
+      if (Math.abs(val - (-212.3)) <= 0.5) { fb.textContent = '✓ Correct! ΔrG⊖ = −212.3 kJ mol⁻¹.'; fb.className = 'text-xs font-semibold text-emerald-600'; }
+      else { fb.textContent = '✗ Check your sign and conversion from J to kJ.'; fb.className = 'text-xs font-semibold text-rose-600'; }
+    };
+
+    window.checkEx2 = function() {
+      const val = parseFloat(document.getElementById('ex2Input').value);
+      const fb = document.getElementById('ex2Fb');
+      if (isNaN(val)) { fb.textContent = 'Enter a voltage in V.'; fb.className = 'text-xs font-semibold text-amber-600'; return; }
+      if (Math.abs(val - 1.04) <= 0.02) { fb.textContent = '✓ Correct! E = 1.04 V.'; fb.className = 'text-xs font-semibold text-emerald-600'; }
+      else { fb.textContent = '✗ Try again using E = E⊖ − (0.02569/2)·ln(100).'; fb.className = 'text-xs font-semibold text-rose-600'; }
+    };
+
+    window.checkEx3 = function() {
+      const val = parseFloat(document.getElementById('ex3Input').value);
+      const fb = document.getElementById('ex3Fb');
+      if (isNaN(val)) { fb.textContent = 'Enter a value for ln K.'; fb.className = 'text-xs font-semibold text-amber-600'; return; }
+      if (Math.abs(val - 26.5) <= 0.3) { fb.textContent = '✓ Correct! ln K = 26.5.'; fb.className = 'text-xs font-semibold text-emerald-600'; }
+      else { fb.textContent = '✗ Use ln K = (2 × 0.34) / 0.02569.'; fb.className = 'text-xs font-semibold text-rose-600'; }
+    };
+
+    // Navigation & Sidebar
+    function openSidebar() { tocSidebar.classList.remove('-translate-x-full'); sidebarBackdrop.classList.remove('hidden'); }
+    function closeSidebar() { tocSidebar.classList.add('-translate-x-full'); sidebarBackdrop.classList.add('hidden'); }
+
+    document.getElementById('toggleSidebarBtn').addEventListener('click', openSidebar);
+    document.getElementById('closeSidebarBtn').addEventListener('click', closeSidebar);
+    sidebarBackdrop.addEventListener('click', closeSidebar);
+    prevBtn.addEventListener('click', () => goToSlide(currentSlideIndex - 1));
+    nextBtn.addEventListener('click', () => goToSlide(currentSlideIndex + 1));
+
+    document.addEventListener('keydown', (e) => {
+      if (e.target.tagName === 'INPUT') return;
+      if (e.key === 'ArrowRight' || e.key === ' ') {
+        e.preventDefault();
+        if (currentSlideIndex < slides.length - 1) goToSlide(currentSlideIndex + 1);
+      } else if (e.key === 'ArrowLeft') {
+        e.preventDefault();
+        if (currentSlideIndex > 0) goToSlide(currentSlideIndex - 1);
+      } else if (e.key === 'Escape') closeSidebar();
+    });
+
+    document.getElementById('themeToggleBtn').addEventListener('click', () => {
+      document.documentElement.classList.toggle('dark');
+    });
+
+    window.addEventListener('DOMContentLoaded', () => renderSlide(0));
+  </script>
+</body>
+</html>
